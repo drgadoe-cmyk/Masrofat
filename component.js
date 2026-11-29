@@ -286,7 +286,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 48;
+const APP_VERSION = 49;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1470,6 +1470,17 @@ function HomeExpenses() {
           box-shadow: 0 3px 0 rgba(0,0,0,0.26), 0 5px 8px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.45);
           transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
+        /* The floating "+" (add) button: raised green key with a darker lip, sinks when pressed */
+        .fab-add {
+          background: linear-gradient(180deg, #4CC17F 0%, #2E9E5B 100%);
+          box-shadow: 0 5px 0 #1F7440, 0 10px 16px rgba(20,26,38,0.28), inset 0 2px 0 rgba(255,255,255,0.45);
+          transition: transform 0.08s ease, box-shadow 0.08s ease;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .fab-add:active {
+          transform: translateY(4px);
+          box-shadow: 0 1px 0 #1F7440, 0 3px 6px rgba(20,26,38,0.28), inset 0 2px 0 rgba(255,255,255,0.35);
+        }
         .nav-key:active .nav-cap {
           transform: translateY(2px);
           box-shadow: 0 1px 0 rgba(0,0,0,0.26), 0 2px 3px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.35);
@@ -2393,27 +2404,24 @@ function HomeExpenses() {
           setAmountError(false);
         },
         "aria-label": "add",
+        className: "fab-add",
         style: {
           position: "absolute",
           top: -22,
-          left: "50%",
-          transform: "translateX(-50%)",
+          left: "calc(50% - 29px)",
           width: 58,
           height: 58,
           borderRadius: "50%",
           border: "4px solid #fff",
-          background: theme.accent,
           color: "#fff",
-          fontSize: 26,
-          fontWeight: 400,
-          boxShadow: `0 6px 14px ${theme.soft}`,
           cursor: "pointer",
+          padding: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center"
         }
       },
-      "+"
+      /* @__PURE__ */ React.createElement("svg", { width: "26", height: "26", viewBox: "0 0 24 24", "aria-hidden": "true", style: { display: "block", filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.25))" } }, /* @__PURE__ */ React.createElement("path", { d: "M3 12h18M12 3v18", stroke: "#fff", strokeWidth: "5", strokeLinecap: "round", fill: "none" }))
     )),
     showPlanner && /* @__PURE__ */ React.createElement(
       "div",
