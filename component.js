@@ -286,7 +286,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 49;
+const APP_VERSION = 50;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -616,7 +616,6 @@ function HomeExpenses() {
   const [showNewCategoryForm, setShowNewCategoryForm] = useState(false);
   const [newCatName, setNewCatName] = useState("");
   const [newCatIcon, setNewCatIcon] = useState(CUSTOM_ICON_CHOICES[0]);
-  const newCatFormRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [appLockEnabled, setAppLockEnabled] = useState(false);
   const [appLockPattern, setAppLockPattern] = useState(null);
@@ -906,6 +905,11 @@ function HomeExpenses() {
     setNewCatName("");
     setNewCatIcon(CUSTOM_ICON_CHOICES[0]);
     setShowNewCategoryForm(false);
+  }
+  function closeNewCategoryForm() {
+    setShowNewCategoryForm(false);
+    setNewCatName("");
+    setNewCatIcon(CUSTOM_ICON_CHOICES[0]);
   }
   function calcCompute(a, b, op) {
     if (op === "+") return a + b;
@@ -1234,13 +1238,6 @@ function HomeExpenses() {
     return TXT[language2][key].replace("{n}", n);
   }
   const isLowBalance = !loading && notificationsEnabled && balance < 1e3;
-  useEffect(() => {
-    if (!showNewCategoryForm) return;
-    const id = setTimeout(() => {
-      if (newCatFormRef.current) newCatFormRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, 60);
-    return () => clearTimeout(id);
-  }, [showNewCategoryForm]);
   const [plannerMonth, setPlannerMonth] = useState(viewMonth);
   const [plannerYear, setPlannerYear] = useState(viewYear);
   const [plannerTab, setPlannerTab] = useState("current");
@@ -3049,44 +3046,7 @@ function HomeExpenses() {
             /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 20, color: c.color }),
             /* @__PURE__ */ React.createElement("span", { style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, catLabel(c))
           ))
-        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr), addTab === "expense" && showNewCategoryForm && /* @__PURE__ */ React.createElement("div", { ref: newCatFormRef, style: { background: "#F8F9FB", borderRadius: 12, padding: 12, margin: "0 0 10px" } }, /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            type: "text",
-            value: newCatName,
-            onChange: (e) => setNewCatName(e.target.value),
-            placeholder: t.newCategoryName,
-            autoFocus: true,
-            style: {
-              width: "100%",
-              padding: "9px 10px",
-              borderRadius: 9,
-              border: "1px solid #E4E7ED",
-              fontSize: 14,
-              marginBottom: 10,
-              boxSizing: "border-box"
-            }
-          }
-        ), /* @__PURE__ */ React.createElement(IconPickerGrid, { value: newCatIcon, onChange: setNewCatIcon, accent: theme.accent, moreLabel: t.moreIcons }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: () => {
-              setShowNewCategoryForm(false);
-              setNewCatName("");
-            },
-            style: { flex: 1, padding: "9px", borderRadius: 9, border: "1px solid #E4E7ED", background: "#fff", color: "#8A93A6", fontWeight: 700, fontSize: 13, cursor: "pointer" }
-          },
-          t.cancel
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: addCustomCategory,
-            style: { flex: 1, padding: "9px", borderRadius: 9, border: "none", background: theme.accent, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" }
-          },
-          t.newCategorySave
-        )))),
+        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr)),
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "10px 18px 20px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -3114,7 +3074,7 @@ function HomeExpenses() {
           {
             type: "button",
             className: "btn-raised",
-            onClick: () => setShowNewCategoryForm((v) => !v),
+            onClick: () => setShowNewCategoryForm(true),
             style: {
               "--edge": "#1F7440",
               flex: 1,
@@ -3185,6 +3145,94 @@ function HomeExpenses() {
           /* @__PURE__ */ React.createElement("span", null, "\u{1F9EE}"),
           /* @__PURE__ */ React.createElement("span", null, t.calculator)
         )))
+      )
+    ),
+    showNewCategoryForm && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        onClick: closeNewCategoryForm,
+        style: { position: "fixed", inset: 0, zIndex: 45, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }
+      },
+      /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          onClick: (e) => e.stopPropagation(),
+          style: {
+            position: "relative",
+            width: "100%",
+            maxWidth: 340,
+            maxHeight: "85vh",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            background: "#fff",
+            borderRadius: 18,
+            boxShadow: "0 12px 32px rgba(0,0,0,0.25)"
+          }
+        },
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            onClick: closeNewCategoryForm,
+            "aria-label": "close",
+            style: {
+              position: "absolute",
+              top: 10,
+              [isRtl ? "right" : "left"]: 10,
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              border: "none",
+              background: "#F3F5F9",
+              color: "#8A93A6",
+              fontSize: 15,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }
+          },
+          "\u2715"
+        ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, marginBottom: 12, paddingInlineStart: 36 } }, t.newCategory), /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            type: "text",
+            value: newCatName,
+            onChange: (e) => setNewCatName(e.target.value),
+            onKeyDown: (e) => {
+              if (e.key === "Enter") addCustomCategory();
+              if (e.key === "Escape") closeNewCategoryForm();
+            },
+            placeholder: t.newCategoryName,
+            autoFocus: true,
+            style: {
+              width: "100%",
+              padding: "10px 12px",
+              borderRadius: 10,
+              border: "1px solid #E4E7ED",
+              fontSize: 14,
+              boxSizing: "border-box"
+            }
+          }
+        )),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 4px" } }, /* @__PURE__ */ React.createElement(IconPickerGrid, { value: newCatIcon, onChange: setNewCatIcon, accent: theme.accent, moreLabel: t.moreIcons, gridMaxHeight: "none" })),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", gap: 8, padding: "10px 18px 18px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: closeNewCategoryForm,
+            style: { flex: 1, padding: "11px", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#8A93A6", fontWeight: 700, fontSize: 13, cursor: "pointer" }
+          },
+          t.cancel
+        ), /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: addCustomCategory,
+            style: { flex: 1, padding: "11px", borderRadius: 10, border: "none", background: theme.accent, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", opacity: newCatName.trim() ? 1 : 0.55 }
+          },
+          t.newCategorySave
+        ))
       )
     ),
     showCategoryManager && /* @__PURE__ */ React.createElement(
