@@ -122,7 +122,27 @@ function CatIconOrEmoji({ c, size, color }) {
 }
 const CUSTOM_ICON_CHOICES = ["\u{1F37D}\uFE0F", "\u{1F697}", "\u{1F3E0}", "\u{1F6D2}", "\u{1F357}", "\u{1F48A}", "\u{1F389}", "\u{1F4DA}", "\u{1F6CD}\uFE0F", "\u25A6", "\u26FD", "\u{1FA7A}", "\u{1F354}", "\u{1F58A}\uFE0F", "\u{1FA99}"];
 const PICTURE_ICON_CHOICES = Array.from({ length: 75 }, (_, i) => `img:ic${String(i + 1).padStart(2, "0")}`);
-function IconPickerGrid({ value, onChange, accent, moreLabel, extra, gridMaxHeight }) {
+function useVisualViewportBox(active) {
+  const [box, setBox] = useState(null);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!active || !vv) {
+      setBox(null);
+      return void 0;
+    }
+    const update = () => setBox({ top: vv.offsetTop, height: vv.height });
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      setBox(null);
+    };
+  }, [active]);
+  return box;
+}
+function IconPickerGrid({ value, onChange, accent, moreLabel, extra }) {
   const emojis = extra && !CUSTOM_ICON_CHOICES.includes(extra) && !String(extra).startsWith("img:") ? [extra, ...CUSTOM_ICON_CHOICES] : CUSTOM_ICON_CHOICES;
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 } }, emojis.map((icon) => /* @__PURE__ */ React.createElement(
     "button",
@@ -148,9 +168,6 @@ function IconPickerGrid({ value, onChange, accent, moreLabel, extra, gridMaxHeig
         display: "grid",
         gridTemplateColumns: "repeat(6, 1fr)",
         gap: 6,
-        maxHeight: gridMaxHeight || 178,
-        overflowY: "auto",
-        overscrollBehavior: "contain",
         padding: 2,
         marginBottom: 10
       }
@@ -286,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 50;
+const APP_VERSION = 51;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -614,6 +631,7 @@ function HomeExpenses() {
   const [categoryOrder, setCategoryOrder] = useState([]);
   const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState(null);
   const [showNewCategoryForm, setShowNewCategoryForm] = useState(false);
+  const newCatViewport = useVisualViewportBox(showNewCategoryForm);
   const [newCatName, setNewCatName] = useState("");
   const [newCatIcon, setNewCatIcon] = useState(CUSTOM_ICON_CHOICES[0]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1238,6 +1256,21 @@ function HomeExpenses() {
     return TXT[language2][key].replace("{n}", n);
   }
   const isLowBalance = !loading && notificationsEnabled && balance < 1e3;
+  const anyWindowOpen = !!(showMenu || showCategoryManager || showNewCategoryForm || showAddSheet || showPlanner || showIncomeSheet || showCalculator || showPaydayMonthsList || viewingExpenseId != null || viewingIncomeId != null);
+  useEffect(() => {
+    if (!anyWindowOpen) return void 0;
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = { h: html.style.overflow, b: body.style.overflow, o: html.style.overscrollBehaviorY };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehaviorY = "contain";
+    return () => {
+      html.style.overflow = prev.h;
+      body.style.overflow = prev.b;
+      html.style.overscrollBehaviorY = prev.o;
+    };
+  }, [anyWindowOpen]);
   const [plannerMonth, setPlannerMonth] = useState(viewMonth);
   const [plannerYear, setPlannerYear] = useState(viewYear);
   const [plannerTab, setPlannerTab] = useState("current");
@@ -3151,7 +3184,19 @@ function HomeExpenses() {
       "div",
       {
         onClick: closeNewCategoryForm,
-        style: { position: "fixed", inset: 0, zIndex: 45, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }
+        style: {
+          position: "fixed",
+          zIndex: 45,
+          background: "rgba(20,26,38,0.45)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 20,
+          boxSizing: "border-box",
+          left: 0,
+          right: 0,
+          ...newCatViewport ? { top: newCatViewport.top, height: newCatViewport.height } : { top: 0, bottom: 0 }
+        }
       },
       /* @__PURE__ */ React.createElement(
         "div",
@@ -3161,7 +3206,7 @@ function HomeExpenses() {
             position: "relative",
             width: "100%",
             maxWidth: 340,
-            maxHeight: "85vh",
+            maxHeight: "100%",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -3215,7 +3260,7 @@ function HomeExpenses() {
             }
           }
         )),
-        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 4px" } }, /* @__PURE__ */ React.createElement(IconPickerGrid, { value: newCatIcon, onChange: setNewCatIcon, accent: theme.accent, moreLabel: t.moreIcons, gridMaxHeight: "none" })),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 4px" } }, /* @__PURE__ */ React.createElement(IconPickerGrid, { value: newCatIcon, onChange: setNewCatIcon, accent: theme.accent, moreLabel: t.moreIcons })),
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", gap: 8, padding: "10px 18px 18px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -3310,8 +3355,7 @@ function HomeExpenses() {
             onChange: setCategoryIconDraft,
             accent: theme.accent,
             moreLabel: t.moreIcons,
-            extra: c.icon,
-            gridMaxHeight: 150
+            extra: c.icon
           }
         ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
           "button",
