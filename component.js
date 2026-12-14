@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 51;
+const APP_VERSION = 52;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -364,6 +364,7 @@ const TXT = {
     cancel: "\u0625\u0644\u063A\u0627\u0621",
     save: "\u062D\u0641\u0638",
     manageCategories: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0641\u0626\u0627\u062A",
+    editCategory: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0641\u0626\u0629",
     renameCategory: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0627\u0633\u0645",
     deleteCategory: "\u062D\u0630\u0641",
     calculator: "\u0627\u0644\u062D\u0627\u0633\u0628\u0629",
@@ -469,6 +470,7 @@ const TXT = {
     cancel: "Cancel",
     save: "Save",
     manageCategories: "Edit categories",
+    editCategory: "Edit category",
     renameCategory: "Rename",
     deleteCategory: "Delete",
     calculator: "Calculator",
@@ -626,6 +628,7 @@ function HomeExpenses() {
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [showCategoryManager, setShowCategoryManager] = useState(false);
   const [editingCategoryId, setEditingCategoryId] = useState(null);
+  const editCatViewport = useVisualViewportBox(editingCategoryId != null);
   const [categoryNameDraft, setCategoryNameDraft] = useState("");
   const [categoryIconDraft, setCategoryIconDraft] = useState("");
   const [categoryOrder, setCategoryOrder] = useState([]);
@@ -1256,7 +1259,8 @@ function HomeExpenses() {
     return TXT[language2][key].replace("{n}", n);
   }
   const isLowBalance = !loading && notificationsEnabled && balance < 1e3;
-  const anyWindowOpen = !!(showMenu || showCategoryManager || showNewCategoryForm || showAddSheet || showPlanner || showIncomeSheet || showCalculator || showPaydayMonthsList || viewingExpenseId != null || viewingIncomeId != null);
+  const anyWindowOpen = !!(showMenu || showCategoryManager || showNewCategoryForm || showAddSheet || showPlanner || showIncomeSheet || showCalculator || showPaydayMonthsList || viewingExpenseId != null || viewingIncomeId != null || editingCategoryId != null);
+  const editingCategory = editingCategoryId != null ? dynCatById[editingCategoryId] : null;
   useEffect(() => {
     if (!anyWindowOpen) return void 0;
     const html = document.documentElement;
@@ -3335,43 +3339,7 @@ function HomeExpenses() {
           "\u2715"
         ),
         /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, marginBottom: 14, paddingInlineStart: 36 } }, t.manageCategories),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6 } }, visibleCategories.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.id, style: { border: "1px solid #E4E7ED", borderRadius: 12, padding: "8px 10px" } }, editingCategoryId === c.id ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c: { icon: categoryIconDraft || c.icon }, size: 18, color: c.color }), /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            type: "text",
-            value: categoryNameDraft,
-            onChange: (e) => setCategoryNameDraft(e.target.value),
-            onKeyDown: (e) => {
-              if (e.key === "Enter") saveCategoryEdit(c.id, categoryNameDraft, categoryIconDraft);
-              if (e.key === "Escape") setEditingCategoryId(null);
-            },
-            autoFocus: true,
-            style: { flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 8, border: "1px solid #E4E7ED", fontSize: 13, boxSizing: "border-box" }
-          }
-        )), /* @__PURE__ */ React.createElement(
-          IconPickerGrid,
-          {
-            value: categoryIconDraft,
-            onChange: setCategoryIconDraft,
-            accent: theme.accent,
-            moreLabel: t.moreIcons,
-            extra: c.icon
-          }
-        ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setEditingCategoryId(null),
-            style: { flex: 1, padding: "8px", borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", color: "#8A93A6", fontSize: 12, fontWeight: 700, cursor: "pointer" }
-          },
-          t.cancel
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => saveCategoryEdit(c.id, categoryNameDraft, categoryIconDraft),
-            style: { flex: 1, padding: "8px", borderRadius: 8, border: "none", background: theme.accent, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }
-          },
-          t.save
-        ))) : confirmDeleteCategoryId === c.id ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#5A6072", marginBottom: 8 } }, t.deleteCategoryConfirm), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6 } }, visibleCategories.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.id, style: { border: "1px solid #E4E7ED", borderRadius: 12, padding: "8px 10px" } }, confirmDeleteCategoryId === c.id ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#5A6072", marginBottom: 8 } }, t.deleteCategoryConfirm), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             onClick: () => deleteCategory(c.id),
@@ -3424,6 +3392,117 @@ function HomeExpenses() {
           },
           "\u{1F5D1}\uFE0F"
         )))))
+      )
+    ),
+    editingCategory && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        onClick: () => setEditingCategoryId(null),
+        style: {
+          position: "fixed",
+          zIndex: 50,
+          background: "rgba(20,26,38,0.45)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 20,
+          boxSizing: "border-box",
+          left: 0,
+          right: 0,
+          ...editCatViewport ? { top: editCatViewport.top, height: editCatViewport.height } : { top: 0, bottom: 0 }
+        }
+      },
+      /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          onClick: (e) => e.stopPropagation(),
+          style: {
+            position: "relative",
+            width: "100%",
+            maxWidth: 340,
+            maxHeight: "100%",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            background: "#fff",
+            borderRadius: 18,
+            boxShadow: "0 12px 32px rgba(0,0,0,0.25)"
+          }
+        },
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            onClick: () => setEditingCategoryId(null),
+            "aria-label": "close",
+            style: {
+              position: "absolute",
+              top: 10,
+              [isRtl ? "right" : "left"]: 10,
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              border: "none",
+              background: "#F3F5F9",
+              color: "#8A93A6",
+              fontSize: 15,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }
+          },
+          "\u2715"
+        ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, marginBottom: 12, paddingInlineStart: 36 } }, t.editCategory), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: {
+          width: 40,
+          height: 40,
+          borderRadius: "50%",
+          flexShrink: 0,
+          background: `${editingCategory.color}22`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center"
+        } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c: { icon: categoryIconDraft || editingCategory.icon }, size: 20, color: editingCategory.color })), /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            type: "text",
+            value: categoryNameDraft,
+            onChange: (e) => setCategoryNameDraft(e.target.value),
+            onKeyDown: (e) => {
+              if (e.key === "Enter") saveCategoryEdit(editingCategory.id, categoryNameDraft, categoryIconDraft);
+              if (e.key === "Escape") setEditingCategoryId(null);
+            },
+            placeholder: t.newCategoryName,
+            autoFocus: true,
+            style: { flex: 1, minWidth: 0, padding: "10px 12px", borderRadius: 10, border: "1px solid #E4E7ED", fontSize: 14, boxSizing: "border-box" }
+          }
+        ))),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 4px" } }, /* @__PURE__ */ React.createElement(
+          IconPickerGrid,
+          {
+            value: categoryIconDraft,
+            onChange: setCategoryIconDraft,
+            accent: theme.accent,
+            moreLabel: t.moreIcons,
+            extra: editingCategory.icon
+          }
+        )),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", gap: 8, padding: "10px 18px 18px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: () => setEditingCategoryId(null),
+            style: { flex: 1, padding: "11px", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#8A93A6", fontWeight: 700, fontSize: 13, cursor: "pointer" }
+          },
+          t.cancel
+        ), /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: () => saveCategoryEdit(editingCategory.id, categoryNameDraft, categoryIconDraft),
+            style: { flex: 1, padding: "11px", borderRadius: 10, border: "none", background: theme.accent, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", opacity: categoryNameDraft.trim() ? 1 : 0.55 }
+          },
+          t.save
+        ))
       )
     ),
     showCalculator && /* @__PURE__ */ React.createElement(
