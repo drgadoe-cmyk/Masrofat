@@ -2674,6 +2674,7 @@ function HomeExpenses() {
           onClick: (e) => e.stopPropagation(),
           style: { width: "100%", maxWidth: 460, margin: "0 auto", background: "#fff", borderRadius: "20px 20px 0 0", padding: "18px 18px 24px", maxHeight: "85vh", overflowY: "auto" }
         },
+        React.createElement("div", { style: { position: "sticky", top: -18, zIndex: 2, background: "#fff", margin: "-18px -18px 14px", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5" } },
         /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }),
         /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 16, marginBottom: 4, textAlign: "center" } }, t.incomeListTitle),
         /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 10, direction: "ltr", flexDirection: isRtl ? "row" : "row-reverse" } }, /* @__PURE__ */ React.createElement(
@@ -2693,7 +2694,7 @@ function HomeExpenses() {
           },
           isRtl ? "\u203A" : "\u2039"
         )),
-        /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { textAlign: "center", color: "#2E9E5B", fontWeight: 700, fontSize: 22, marginBottom: 14 } }, currency, " ", fmt(incomeSheetTotal)),
+        /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { textAlign: "center", color: "#2E9E5B", fontWeight: 700, fontSize: 22 } }, currency, " ", fmt(incomeSheetTotal))),
         sortedIncomeSheetIncomes.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noIncomeMonth) : /* @__PURE__ */ React.createElement("div", { style: { background: "#fff", borderRadius: 16, border: "1px solid #F0F1F5", overflow: "hidden" } }, sortedIncomeSheetIncomes.map((x, i) => /* @__PURE__ */ React.createElement("div", { key: x.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i > 0 ? "1px solid #F5F6F9" : "none" } }, /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { fontSize: 14, fontWeight: 700, minWidth: 64, color: "#2E9E5B" } }, "+", fmt(x.amount)), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, textAlign: isRtl ? "right" : "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 600 } }, formatTxDate(x.date, language)), x.note && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#9AA3B2", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.note)), /* @__PURE__ */ React.createElement("div", { style: { width: 38, height: 38, borderRadius: "50%", flexShrink: 0, background: "#E3F6EA", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 } }, "\u{1F4B0}"), /* @__PURE__ */ React.createElement(
           "button",
           {
