@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 65;
+const APP_VERSION = 68;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -626,6 +626,7 @@ function HomeExpenses() {
   const [language, setLanguage] = useState("ar");
   const [themeColor, setThemeColor] = useState("orange");
   const [lastBackup, setLastBackup] = React.useState(() => { try { return localStorage.getItem("masroufat-last-backup") || ""; } catch (e) { return ""; } });
+  const [showToday, setShowToday] = React.useState(false);
   const [settingsPage, setSettingsPage] = React.useState(null);
   const [reportOffset, setReportOffset] = React.useState(0);
   const [reportAuto, setReportAuto] = React.useState(() => { try { return localStorage.getItem("masroufat-report-auto") === "1"; } catch (e) { return false; } });
@@ -1201,6 +1202,38 @@ function HomeExpenses() {
       setTimeout(() => setRestoreMessage(""), 4e3);
     };
     reader.readAsText(file);
+  }
+  function goHome() {
+    const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
+    setViewMonth(cur.month);
+    setViewYear(cur.year);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setShowToday(true);
+  }
+  function renderTodaySheet() {
+    if (!showToday) return null;
+    const h = React.createElement;
+    const spent = expenses.filter((x) => x.date === todayStr()).reduce((a, x) => a + x.amount, 0);
+    const days = Math.max(1, daysRemaining || 1);
+    // The balance already has today's spending taken off, so add it back before sharing it over the days left.
+    const allowance = Math.max(0, Math.floor((balance + spent) / days));
+    const left = allowance - spent;
+    const box = (label, value, color) => h("div", { style: { flex: 1, minWidth: 0, background: "#F3F5F9", borderRadius: 14, padding: 10, textAlign: "center" } },
+      h("div", { style: { fontSize: 12, color: "#777" } }, label),
+      h("div", { className: "amount-num", style: { fontSize: 20, fontWeight: 800, color } }, fmt(value)));
+    return h("div", { onClick: () => setShowToday(false), style: { position: "fixed", inset: 0, zIndex: 40, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
+      h("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, background: "#fff", borderRadius: 22, padding: 16, boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
+        h("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", gap: 10, marginBottom: 12 } },
+          h("button", { onClick: () => setShowToday(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
+          h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, isRtl ? "ملخص اليوم" : "Today"),
+          h("div", { style: { width: 34 } })),
+        h("div", { style: { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, color: "#fff", borderRadius: 16, padding: 14, textAlign: "center" } },
+          h("div", { style: { fontSize: 13 } }, isRtl ? "تقدر تصرف النهارده" : "You can spend today"),
+          h("div", { className: "amount-num", style: { fontSize: 36, fontWeight: 800, color: theme.gaugeDark } }, currency, " ", fmt(allowance)),
+          daysRemaining != null && h("div", { style: { fontSize: 12, opacity: 0.8 } }, formatDaysLeft(daysRemaining, language))),
+        h("div", { style: { display: "flex", gap: 8, marginTop: 8 } },
+          box(isRtl ? "صرفت النهارده" : "Spent today", spent, "#C9372C"),
+          box(left < 0 ? isRtl ? "زيادة عن حد اليوم" : "Over today's limit" : isRtl ? "فاضل من النهارده" : "Left for today", Math.abs(left), left < 0 ? "#C9372C" : "#1E8E5A"))));
   }
   function reportData(offset) {
     const base = new Date();
@@ -2261,7 +2294,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         fold(!compactCard, 110, h("div", { style: { display: "flex", gap: 12, marginTop: 14, paddingBottom: 3 } },
           cell("\u2193", t.income, monthIncomeTotal, openIncomeSheet),
           cell("\u2191", t.expense, monthExpenseTotal))));
-    })()), renderReportReminder(), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
+    })()), renderReportReminder(), renderTodaySheet(), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
       display: "flex",
       alignItems: "center",
       gap: 10,
@@ -2417,6 +2450,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
+        onClick: goHome,
         className: "nav-key",
         style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#fff", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
