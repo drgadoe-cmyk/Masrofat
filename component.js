@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 54;
+const APP_VERSION = 63;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2073,8 +2073,7 @@ function HomeExpenses() {
             }
           },
           t.noReset
-        ))),
-        /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", fontSize: 10, color: "#B0B6C2", marginTop: 12 } }, language === "ar" ? "\u0627\u0644\u0625\u0635\u062F\u0627\u0631" : "Version", " ", APP_VERSION)
+        )))
       )
     ), showPaydayMonthsList && /* @__PURE__ */ React.createElement(
       "div",
@@ -2675,6 +2674,7 @@ function HomeExpenses() {
           style: { width: "100%", maxWidth: 460, margin: "0 auto", background: "#fff", borderRadius: "20px 20px 0 0", padding: "18px 18px 24px", maxHeight: "85vh", overflowY: "auto" }
         },
         React.createElement("div", { style: { position: "sticky", top: -18, zIndex: 2, background: "#fff", margin: "-18px -18px 14px", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5" } },
+        React.createElement("button", { onClick: () => setShowIncomeSheet(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { position: "absolute", top: 16, [isRtl ? "right" : "left"]: 16, width: 36, height: 36, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 18, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer" } }, "\u2715"),
         /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }),
         /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 16, marginBottom: 4, textAlign: "center" } }, t.incomeListTitle),
         /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 10, direction: "ltr", flexDirection: isRtl ? "row" : "row-reverse" } }, /* @__PURE__ */ React.createElement(
