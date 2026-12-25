@@ -625,6 +625,37 @@ function HomeExpenses() {
   const [saving, setSaving] = useState(false);
   const [language, setLanguage] = useState("ar");
   const [themeColor, setThemeColor] = useState("orange");
+  const [compactCard, setCompactCard] = React.useState(false);
+  const [cardGap, setCardGap] = React.useState(0);
+  const cardRef = React.useRef(null);
+  const cardSize = React.useRef({ height: 0 });
+  const cardAnchor = React.useRef(null);
+  const headerRef = React.useRef(null);
+  const [headerH, setHeaderH] = React.useState(64);
+  React.useEffect(() => {
+    const onScroll = () => {
+      const el = cardRef.current;
+      if (!el) return;
+      const y = window.scrollY;
+      if (headerRef.current) setHeaderH(headerRef.current.offsetHeight);
+      if (y <= 4) {
+        setCompactCard(false);
+        return;
+      }
+      if (el.dataset.compact === "1") return;
+      const anchor = cardAnchor.current;
+      if (anchor && anchor.getBoundingClientRect().top < (headerRef.current ? headerRef.current.offsetHeight : 64) - 24) {
+        cardSize.current.height = el.offsetHeight;
+        setCompactCard(true);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  React.useLayoutEffect(() => {
+    const el = cardRef.current;
+    setCardGap(compactCard && el ? Math.max(0, cardSize.current.height - el.offsetHeight) : 0);
+      }, [compactCard]);
   const [showMenu, setShowMenu] = useState(false);
   const [monthStartDay, setMonthStartDay] = useState(1);
   const [paydayOverrides, setPaydayOverrides] = useState({});
@@ -1603,7 +1634,7 @@ function HomeExpenses() {
     )))),
     /* @__PURE__ */ React.createElement("div", { style: { maxWidth: 460, margin: "0 auto", padding: "16px 16px 0", position: "relative" } }, /* @__PURE__ */ React.createElement(
       "div",
-      {
+      { ref: headerRef,
         style: {
           display: "flex",
           alignItems: "center",
@@ -2159,10 +2190,13 @@ function HomeExpenses() {
           )));
         }))
       )
-    ), /* @__PURE__ */ React.createElement("div", { style: {
+    ), /* @__PURE__ */ React.createElement("div", { ref: cardAnchor, "aria-hidden": true }), /* @__PURE__ */ React.createElement("div", { ref: cardRef, "data-compact": compactCard ? "1" : "0", style: {
+      position: "sticky",
+      top: headerH,
+      zIndex: 5,
       background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
       borderRadius: 20,
-      padding: 20,
+      padding: compactCard ? "10px 20px" : 20,
       color: "#fff",
       boxShadow: `0 8px 20px ${theme.soft}`
     } }, (() => {
@@ -2178,15 +2212,15 @@ function HomeExpenses() {
           h("div", { style: { minWidth: 0 } },
             h("div", { style: { fontSize: 15, opacity: 0.75 } }, t.totalBalance),
             h("div", { className: "amount-num", style: { fontSize: size, fontWeight: 800, lineHeight: 1.3, color: low ? "#D50000" : "#fff", textShadow: low ? "0 0 3px rgba(255,255,255,0.95), 0 0 8px rgba(255,255,255,0.7)" : "none" } }, value, showBalance && h("span", { style: { fontSize: 16, marginInlineStart: 6 } }, currency)),
-            isViewingCurrentPeriod && daysRemaining != null && h("div", { className: "amount-num", style: { fontSize: 13, fontWeight: 700, color: theme.gaugeDark, marginTop: 2 } }, formatDaysLeft(daysRemaining, language))),
-          h("svg", { width: 96, height: 96, viewBox: "0 0 96 96", style: { flexShrink: 0 } },
+            !compactCard && isViewingCurrentPeriod && daysRemaining != null && h("div", { className: "amount-num", style: { fontSize: 13, fontWeight: 700, color: theme.gaugeDark, marginTop: 2 } }, formatDaysLeft(daysRemaining, language))),
+          h("svg", { width: compactCard ? 68 : 96, height: compactCard ? 68 : 96, viewBox: "0 0 96 96", style: { flexShrink: 0 } },
             h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: "rgba(255,255,255,0.16)", strokeWidth: 10 }),
             balancePct > 0 && h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: theme.gaugeDark, strokeWidth: 10, strokeLinecap: "round", strokeDasharray: 2 * Math.PI * 39, strokeDashoffset: 2 * Math.PI * 39 * (1 - balancePct), transform: "rotate(-90 48 48)", style: { transition: "stroke-dashoffset 0.4s ease" } }),
             h("text", { x: 48, y: 54, textAnchor: "middle", fill: "#fff", fontSize: 18, fontWeight: 800, direction: "ltr" }, showBalance ? Math.round(balancePct * 100) + "%" : "\u2605\u2605"))),
-        h("div", { style: { display: "flex", gap: 12, marginTop: 14 } },
+        !compactCard && h("div", { style: { display: "flex", gap: 12, marginTop: 14 } },
           cell("\u2193", t.income, monthIncomeTotal, openIncomeSheet),
           cell("\u2191", t.expense, monthExpenseTotal)));
-    })()), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
+    })()), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
       display: "flex",
       alignItems: "center",
       gap: 10,
