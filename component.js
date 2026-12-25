@@ -645,17 +645,24 @@ function HomeExpenses() {
       if (el.dataset.compact === "1") return;
       const anchor = cardAnchor.current;
       if (anchor && anchor.getBoundingClientRect().top < (headerRef.current ? headerRef.current.offsetHeight : 64) - 24) {
-        cardSize.current.height = el.offsetHeight;
+        cardSize.current.height = Math.max(cardSize.current.height, el.offsetHeight);
         setCompactCard(true);
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  React.useLayoutEffect(() => {
+  React.useEffect(() => {
     const el = cardRef.current;
-    setCardGap(compactCard && el ? Math.max(0, cardSize.current.height - el.offsetHeight) : 0);
-      }, [compactCard]);
+    if (!el || typeof ResizeObserver === "undefined") return;
+    // While the card animates, the spacer fills exactly what the card gave up, so the page never jumps.
+    const ro = new ResizeObserver(() => {
+      const full = cardSize.current.height;
+      if (full) setCardGap(Math.max(0, full - el.offsetHeight));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const [showMenu, setShowMenu] = useState(false);
   const [monthStartDay, setMonthStartDay] = useState(1);
   const [paydayOverrides, setPaydayOverrides] = useState({});
@@ -2190,18 +2197,21 @@ function HomeExpenses() {
           )));
         }))
       )
-    ), /* @__PURE__ */ React.createElement("div", { ref: cardAnchor, "aria-hidden": true }), /* @__PURE__ */ React.createElement("div", { ref: cardRef, "data-compact": compactCard ? "1" : "0", style: {
+    ), /* @__PURE__ */ React.createElement("div", { ref: cardAnchor, "aria-hidden": true }), /* @__PURE__ */ React.createElement("div", { ref: cardRef, "data-compact": compactCard ? "1" : "0", onTransitionEnd: (e) => { if (!compactCard && e.propertyName === "max-height") { cardSize.current.height = 0; setCardGap(0); } }, style: {
       position: "sticky",
       top: headerH,
       zIndex: 5,
       background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
       borderRadius: 20,
       padding: compactCard ? "10px 20px" : 20,
+      transition: "padding 0.38s cubic-bezier(0.4, 0, 0.2, 1)",
       color: "#fff",
       boxShadow: `0 8px 20px ${theme.soft}`
     } }, (() => {
       const h = React.createElement;
       const low = isLowBalance && showBalance;
+      const ease = "0.38s cubic-bezier(0.4, 0, 0.2, 1)";
+      const fold = (open, height, child) => h("div", { style: { maxHeight: open ? height : 0, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(-8px)", overflow: "hidden", visibility: open ? "visible" : "hidden", transition: `max-height ${ease}, opacity ${ease}, transform ${ease}, visibility ${ease}` } }, child);
       const value = showBalance ? `${balance < 0 ? "-" : ""}${fmt(Math.abs(balance))}` : "\u2605\u2605\u2605\u2605";
       const size = value.length > 9 ? 28 : value.length > 7 ? 33 : 40;
             const cell = (arrow, label, amount, onClick) => h(onClick ? "button" : "div", { onClick, style: { flex: "1 1 0", minWidth: 0, height: 74, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, margin: 0, padding: "0 8px", borderRadius: 16, border: onClick ? "1px solid rgba(255,255,255,0.45)" : "1px solid transparent", background: onClick ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.09)", boxShadow: onClick ? "0 3px 0 rgba(0,0,0,0.3)" : "none", color: "#fff", fontFamily: "inherit", lineHeight: 1.4, cursor: onClick ? "pointer" : "default" } },
@@ -2212,14 +2222,14 @@ function HomeExpenses() {
           h("div", { style: { minWidth: 0 } },
             h("div", { style: { fontSize: 15, opacity: 0.75 } }, t.totalBalance),
             h("div", { className: "amount-num", style: { fontSize: size, fontWeight: 800, lineHeight: 1.3, color: low ? "#D50000" : "#fff", textShadow: low ? "0 0 3px rgba(255,255,255,0.95), 0 0 8px rgba(255,255,255,0.7)" : "none" } }, value, showBalance && h("span", { style: { fontSize: 16, marginInlineStart: 6 } }, currency)),
-            !compactCard && isViewingCurrentPeriod && daysRemaining != null && h("div", { className: "amount-num", style: { fontSize: 13, fontWeight: 700, color: theme.gaugeDark, marginTop: 2 } }, formatDaysLeft(daysRemaining, language))),
-          h("svg", { width: compactCard ? 68 : 96, height: compactCard ? 68 : 96, viewBox: "0 0 96 96", style: { flexShrink: 0 } },
+            isViewingCurrentPeriod && daysRemaining != null && fold(!compactCard, 32, h("div", { className: "amount-num", style: { fontSize: 13, fontWeight: 700, color: theme.gaugeDark, marginTop: 2 } }, formatDaysLeft(daysRemaining, language)))),
+          h("svg", { viewBox: "0 0 96 96", style: { flexShrink: 0, width: compactCard ? 68 : 96, height: compactCard ? 68 : 96, transition: `width ${ease}, height ${ease}` } },
             h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: "rgba(255,255,255,0.16)", strokeWidth: 10 }),
             balancePct > 0 && h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: theme.gaugeDark, strokeWidth: 10, strokeLinecap: "round", strokeDasharray: 2 * Math.PI * 39, strokeDashoffset: 2 * Math.PI * 39 * (1 - balancePct), transform: "rotate(-90 48 48)", style: { transition: "stroke-dashoffset 0.4s ease" } }),
             h("text", { x: 48, y: 54, textAnchor: "middle", fill: "#fff", fontSize: 18, fontWeight: 800, direction: "ltr" }, showBalance ? Math.round(balancePct * 100) + "%" : "\u2605\u2605"))),
-        !compactCard && h("div", { style: { display: "flex", gap: 12, marginTop: 14 } },
+        fold(!compactCard, 110, h("div", { style: { display: "flex", gap: 12, marginTop: 14, paddingBottom: 3 } },
           cell("\u2193", t.income, monthIncomeTotal, openIncomeSheet),
-          cell("\u2191", t.expense, monthExpenseTotal)));
+          cell("\u2191", t.expense, monthExpenseTotal))));
     })()), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
       display: "flex",
       alignItems: "center",
