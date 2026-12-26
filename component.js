@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 68;
+const APP_VERSION = 69;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1203,6 +1203,15 @@ function HomeExpenses() {
     };
     reader.readAsText(file);
   }
+  function navIcon(k) {
+    const h = React.createElement;
+    const dot = (x) => h("circle", { key: x, cx: x, cy: 12, r: 1.6 });
+    const shape = k === "h" ? h("path", { d: "M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" })
+      : k === "t" ? h("path", { d: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M10 10v10" })
+      : k === "c" ? h("path", { d: "M5 21V11M12 21V4M19 21v-7" })
+      : [5, 12, 19].map(dot);
+    return h("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, shape);
+  }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
     setViewMonth(cur.month);
@@ -1647,6 +1656,7 @@ function HomeExpenses() {
           transform: translateY(4px);
           box-shadow: 0 1px 0 #1F7440, 0 3px 6px rgba(20,26,38,0.28), inset 0 2px 0 rgba(255,255,255,0.35);
         }
+        .nav-key .nav-cap { background: none !important; border: none !important; box-shadow: none !important; }
         .nav-key:active .nav-cap {
           transform: translateY(2px);
           box-shadow: 0 1px 0 rgba(0,0,0,0.26), 0 2px 3px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.35);
@@ -2425,36 +2435,36 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       {
         onClick: () => setShowMenu((v) => !v),
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#fff", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 20, lineHeight: 1, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" } }, "\u22EF")),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("m")),
       t.more
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: openPlanner,
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#fff", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 20, lineHeight: 1, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" } }, "\u{1F4CA}")),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("c")),
       t.planner
     ), /* @__PURE__ */ React.createElement("div", null), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: openSchedules,
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#fff", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 20, lineHeight: 1, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" } }, "\u{1F5C2}\uFE0F")),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("t")),
       t.schedules
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: goHome,
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#fff", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: theme.gaugeDark, fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 20, lineHeight: 1, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))" } }, "\u{1F3E0}")),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("h")),
       t.home
     )), /* @__PURE__ */ React.createElement(
       "button",
