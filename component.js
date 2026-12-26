@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 77;
+const APP_VERSION = 78;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2085,11 +2085,20 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               borderRadius: "50%",
               cursor: "pointer",
               background: `linear-gradient(135deg, ${c.from} 55%, ${c.gaugeDark} 55%)`,
-              border: themeColor === key ? "3px solid #1E2530" : "3px solid transparent",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.15)"
-            }
-          }
-        )))),
+              border: "2px solid #fff",
+              boxShadow: themeColor === key ? `0 0 0 3px ${theme.accent}` : "0 1px 3px rgba(0,0,0,0.25)",
+              padding: 0,
+              color: "#fff",
+              fontSize: 17,
+              fontWeight: 800,
+              textShadow: "0 1px 3px rgba(0,0,0,0.7)",
+              width: 36,
+              height: 36
+            },
+            "aria-pressed": themeColor === key
+          },
+          themeColor === key ? "\u2713" : null
+        ))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14, textAlign: "center", fontSize: 13, fontWeight: 800, color: "#1F2233" } }, (isRtl ? "اللون المستخدم: " : "In use: ") + ((THEME_COLORS[themeColor] || THEME_COLORS.orange).name[language]))),
   settingsPage === "data" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
           "button",
           {
