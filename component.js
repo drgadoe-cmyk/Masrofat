@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 69;
+const APP_VERSION = 71;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -626,6 +626,7 @@ function HomeExpenses() {
   const [language, setLanguage] = useState("ar");
   const [themeColor, setThemeColor] = useState("orange");
   const [lastBackup, setLastBackup] = React.useState(() => { try { return localStorage.getItem("masroufat-last-backup") || ""; } catch (e) { return ""; } });
+  const [navPick, setNavPick] = React.useState(null);
   const [showToday, setShowToday] = React.useState(false);
   const [settingsPage, setSettingsPage] = React.useState(null);
   const [reportOffset, setReportOffset] = React.useState(0);
@@ -1211,6 +1212,18 @@ function HomeExpenses() {
       : k === "c" ? h("path", { d: "M5 21V11M12 21V4M19 21v-7" })
       : [5, 12, 19].map(dot);
     return h("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, shape);
+  }
+  function activeNav() {
+    if (navPick) return navPick;
+    if (showPlanner) return plannerMode === "schedules" ? "t" : "c";
+    return showMenu ? "m" : "h";
+  }
+  function pickNav(key, open) {
+    setNavPick(key);
+    setTimeout(() => {
+      open();
+      setNavPick(null);
+    }, 180);
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
@@ -2429,40 +2442,41 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       display: "grid",
       gridTemplateColumns: "repeat(5, 1fr)",
       alignItems: "flex-end",
-      paddingBottom: 8
-    } }, /* @__PURE__ */ React.createElement(
+      paddingBottom: 8,
+      position: "relative"
+    } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true, style: { position: "absolute", top: 0, insetInlineStart: { m: "6%", c: "26%", t: "66%", h: "86%" }[activeNav()], width: "8%", height: 4, borderRadius: 4, background: theme.gaugeDark, boxShadow: `0 0 10px ${theme.gaugeDark}`, transition: "inset-inline-start 0.18s cubic-bezier(0.4, 0, 0.2, 1)", pointerEvents: "none" } }), /* @__PURE__ */ React.createElement(
       "button",
       {
-        onClick: () => setShowMenu((v) => !v),
+        onClick: () => pickNav("m", () => setShowMenu((v) => !v)),
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "m" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
       /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("m")),
       t.more
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
-        onClick: openPlanner,
+        onClick: () => pickNav("c", openPlanner),
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "c" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
       /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("c")),
       t.planner
     ), /* @__PURE__ */ React.createElement("div", null), /* @__PURE__ */ React.createElement(
       "button",
       {
-        onClick: openSchedules,
+        onClick: () => pickNav("t", openSchedules),
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "t" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
       /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("t")),
       t.schedules
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
-        onClick: goHome,
+        onClick: () => pickNav("h", goHome),
         className: "nav-key",
-        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", color: theme.gaugeDark, fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
+        style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "h" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
       /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("h")),
       t.home
