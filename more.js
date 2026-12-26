@@ -60,28 +60,62 @@ window.MasroufatMore = function (p) {
     ];
   }
   function advisor() {
-    const day = 864e5, start = new Date(key), elapsed = Math.max(1, Math.round((new Date(p.today) - start) / day) + 1);
-    const spent = p.now.expense, days = Math.max(1, p.days || 1);
-    if (!spent) return [empty(T("سجّل مصاريفك الأول علشان أقدر أحلّلها", "Record some expenses first"))];
-    // Commitments are one-off payments, so they are left out of the daily rate and reserved up front instead.
-    const fixed = p.now.rows.filter((r) => !r.inc && /^c\d+-/.test(r.id)).reduce((s, r) => s + r.amount, 0);
-    const reserved = data.commits.filter((c) => !c.paid.includes(key) && !(c.total && c.paid.length >= c.total)).reduce((s, c) => s + c.amount, 0);
-    const free = p.balance - reserved;
-    const rate = (spent - fixed) / elapsed, lasts = rate > 0 ? Math.max(0, Math.floor(free / rate)) : days;
-    const short = lasts < days;
-    const out = new Date(new Date(p.today).getTime() + lasts * day).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long" });
-    const prevEnd = new Date(new Date(p.prevStart).getTime() + elapsed * day).toISOString().slice(0, 10);
-    const before = {};
-    p.prev.rows.filter((r) => !r.inc && r.date < prevEnd).forEach((r) => { before[r.name] = (before[r.name] || 0) + r.amount; });
-    const up = p.now.categories.filter((c) => before[c.name] && c.total > before[c.name]).sort((a, b) => b.total - before[b.name] - (a.total - before[a.name]))[0];
+    const day = 864e5, elapsed = Math.max(1, Math.round((new Date(p.today) - new Date(key)) / day) + 1);
+    const days = Math.max(1, p.days || 1), money = (v) => n(v) + " " + p.currency;
+    const exp = p.now.rows.filter((r) => !r.inc), spent = p.now.expense, income = p.now.income;
+    if (!exp.length && !income) return [empty(T("لسه ما سجلتش حاجة الشهر ده. سجّل دخلك وأول مصروف وأنا أقولك رأيي.", "Nothing recorded yet. Add your income and a first expense and I will tell you what I think."))];
+    const fixedRe = /^c\d+-/;
+    const fixed = exp.filter((r) => fixedRe.test(r.id)).reduce((t, r) => t + r.amount, 0);
+    const reserved = data.commits.filter((c) => !c.paid.includes(key) && !(c.total && c.paid.length >= c.total)).reduce((t, c) => t + c.amount, 0);
+    const free = p.balance - reserved, safe = Math.max(0, free / days), rate = (spent - fixed) / elapsed;
+    // The wording changes with the data, so it does not sound the same after every entry.
+    const seed = p.count + Math.round(spent);
+    const pick = (list) => list[seed % list.length];
+    const talk = [];
+    const say = (text, tone) => talk.push({ text, tone });
+
+    const last = p.last;
+    if (last) {
+      const share = income ? last.amount / income : 0, times = exp.filter((r) => r.name === last.name).length;
+      const head = T(`آخر حاجة سجلتها ${money(last.amount)} في «${last.name}». `, `Your latest entry is ${money(last.amount)} on ${last.name}. `);
+      if (share >= 0.15) say(head + T(`دي لوحدها ${Math.round(share * 100)}% من دخلك، مبلغ تقيل. لو كانت مش متخططة، هدّي الصرف كام يوم.`, `That alone is ${Math.round(share * 100)}% of your income. If it was unplanned, slow down for a few days.`), "bad");
+      else if (last.amount > safe && safe > 0) say(head + pick([T("دي أكبر من حد يومك، فحاول تعوّضها بكرة.", "That is above your daily limit, so make it up tomorrow."), T("عدّت حد اليوم، ولا يهمك بس خد بالك من اللي بعدها.", "Over today's limit. Watch the next one.")]), "warn");
+      else if (times >= 4) say(head + T(`ودي المرة رقم ${times} في نفس البند الشهر ده. المبالغ الصغيرة المتكررة بتتجمع.`, `That is ${times} times on this category this month. Small ones add up.`), "warn");
+      else say(head + pick([T("مبلغ معقول ومش مقلقني.", "A reasonable amount."), T("كده تمام، في الحدود.", "That is within limits."), T("مصروف عادي، كمّل.", "Normal spending, carry on.")]), "good");
+    }
+
+    if (free <= 0) say(T(`بصراحة الوضع صعب: المتاح بعد الالتزامات ${money(free)}. وقّف أي صرف مش ضروري لحد الراتب.`, `Honestly this is tight: ${money(free)} left after commitments. Stop anything non-essential until payday.`), "bad");
+    else if (rate > safe * 1.15) say(T(`بتصرف حوالي ${money(rate)} في اليوم، واللي يكفيك للراتب ${money(safe)} بس. بالمعدل ده الفلوس تخلص قبل الراتب بحوالي ${Math.max(1, Math.round(days - free / rate))} يوم.`, `You spend about ${money(rate)} a day but only ${money(safe)} lasts until payday.`), "bad");
+    else if (rate > safe * 0.85) say(T(`ماشي على الحافة: تقدر توصل للراتب لو صرفك ما عداش ${money(safe)} في اليوم.`, `You are close to the edge: keep under ${money(safe)} a day.`), "warn");
+    else say(T(`وضعك كويس. فاضل ${days} يوم ومعاك ${money(free)}، يعني حوالي ${money(safe)} في اليوم.`, `You are doing well: ${days} days left with ${money(free)}, about ${money(safe)} a day.`), "good");
+    if (elapsed < 5) say(T("إحنا لسه في أول الشهر، فخد كلامي عن المعدل على إنه تقدير مبدئي.", "It is early in the month, so treat the pace as a first estimate."));
+
     const top = p.now.categories[0];
-    return [
-      dark(T("لو كملت بنفس المعدل", "At this pace"), short ? T("هتخلص يوم ", "Runs out ") + out : T("هتكفي للراتب", "You will make it"), (short ? T(`قبل الراتب بـ ${days - lasts} يوم`, `${days - lasts} days before payday`) : T("وهيفضل حوالي ", "About left: ") + n(free - rate * days)) + (elapsed < 5 ? T(" · تقدير مبدئي", " · early estimate") : "")),
-      up && row("up", "📈", T(up.name + " زاد", up.name + " is up"), T("عن نفس المدة من الشهر اللي فات", "vs same days last month"), "+" + Math.round((up.total / before[up.name] - 1) * 100) + "%", []),
-      top && row("top", "🏷️", T("أكبر بند", "Biggest category"), top.name, n(top.total), []),
-      row("avg", "📅", T("متوسط صرفك اليومي", "Daily average"), T("من أول الشهر", "Since payday"), n(rate), []),
-      row("tip", "💡", T("نصيحة", "Tip"), T("خلي صرفك اليومي في حدود", "Keep daily spending within"), n(Math.max(0, free / days)), [])
-    ];
+    if (top && spent) say(T(`أكتر حاجة واكلة فلوسك «${top.name}»: ${money(top.total)}، يعني ${Math.round((top.total / spent) * 100)}% من صرفك.`, `Most of your money goes to ${top.name}: ${money(top.total)} (${Math.round((top.total / spent) * 100)}%).`));
+
+    const past = p.history.filter((h2) => h2.expense > 0);
+    if (past.length) {
+      const avg = past.reduce((t, h2) => t + h2.expense, 0) / past.length;
+      say(T(`بصيت على ${past.length} ${past.length > 2 && past.length < 11 ? "شهور" : "شهر"} فاتوا: متوسط صرفك ${money(avg)} في الشهر، وانت دلوقتي عند ${money(spent)}.`, `Over ${past.length} past month(s) you averaged ${money(avg)}; so far this month ${money(spent)}.`), spent > avg ? "warn" : "good");
+      const prevEnd = new Date(new Date(p.prevStart).getTime() + elapsed * day).toISOString().slice(0, 10), before = {};
+      p.prev.rows.filter((r) => !r.inc && r.date < prevEnd).forEach((r) => { before[r.name] = (before[r.name] || 0) + r.amount; });
+      const up = p.now.categories.find((c) => before[c.name] && c.total > before[c.name] * 1.2);
+      if (up) say(T(`ولاحظت إن «${up.name}» زاد عن نفس المدة من الشهر اللي فات، من ${money(before[up.name])} لـ ${money(up.total)}.`, `${up.name} is up from ${money(before[up.name])} to ${money(up.total)} versus the same days last month.`), "warn");
+    }
+    if (!income) say(T("ما سجلتش دخل الشهر ده، سجّله علشان رأيي يبقى أدق.", "No income recorded this month; add it for a better opinion."), "warn");
+    if (reserved) say(T(`ماتنساش عندك التزامات لسه ${money(reserved)}، وأنا شايلها من حسابي.`, `You still owe ${money(reserved)} in commitments; I have set it aside.`), "warn");
+    const owed = data.debts.filter((d) => d.mine).reduce((t, d) => t + d.amount, 0), owe = data.debts.filter((d) => !d.mine).reduce((t, d) => t + d.amount, 0);
+    if (owed) say(T(`ليك عند الناس ${money(owed)}، لو حصّلتها هتفرق معاك.`, `People owe you ${money(owed)}.`));
+    if (owe) say(T(`وعليك ${money(owe)}، اعمل حسابها.`, `You owe ${money(owe)}; plan for it.`), "warn");
+
+    const bad = talk.some((m) => m.tone === "bad");
+    say(bad ? T("نصيحتي: أجّل أي شرا كبير، واكتب كل مصروف أول بأول.", "My advice: postpone big purchases and log every expense.")
+      : free > safe * 7 && income ? T(`لو ينفع، شيل ${money(free * 0.1)} على جنب دلوقتي كادخار قبل ما تتصرف.`, `If you can, set aside ${money(free * 0.1)} now as savings.`)
+      : T("نصيحتي: خليك على نفس الهدوء وراجعني بعد كل مصروف.", "Keep it steady and check back after each expense."), bad ? "bad" : "good");
+
+    const color = { good: "#E9F7EF", warn: "#FFF4E3", bad: "#FDEAEA" };
+    return [h("div", { style: { display: "flex", gap: 8, alignItems: "center", margin: "4px 0 8px", fontSize: 13, fontWeight: 800 } }, h("span", { style: { fontSize: 28 } }, "🧑‍💼"), T("مستشارك بيقولك:", "Your advisor says:")),
+      ...talk.map((m, i) => h("div", { key: i, style: { background: color[m.tone] || "#F3F5F9", borderRadius: 16, borderStartStartRadius: 4, padding: "10px 12px", marginTop: 8, fontSize: 13, lineHeight: 1.8, fontWeight: 600 } }, m.text))];
   }
   const items = [["commits", "🧾", T("التزاماتي", "Commitments"), T("إيجار وأقساط وجمعيات", "Rent and instalments")], ["debts", "🤝", T("السلف والديون", "Debts"), T("ليك وعليك", "Owed and owing")], ["advisor", "💡", T("مستشار المصاريف", "Advisor"), T("توقع آخر الشهر", "Month-end forecast")]];
   const close = () => (page ? open(null) : p.onClose());

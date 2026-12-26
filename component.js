@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 81;
+const APP_VERSION = 82;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1165,10 +1165,17 @@ function HomeExpenses() {
   function redDot() {
     return React.createElement("span", { role: "status", "aria-label": isRtl ? "ميعاد دفع قرّب" : "Payment due", style: { position: "absolute", top: -2, insetInlineEnd: -5, width: 7, height: 7, borderRadius: "50%", background: "#FF453A", boxShadow: "0 0 0 2px #1C1F30, 0 0 6px rgba(255,69,58,0.8)" } });
   }
+  function lastExpense() {
+    const range = reportData(0).range.slice(0, 10);
+    const x = [...expenses].reverse().find((e) => e.date >= range && e.date <= todayStr());
+    if (!x) return null;
+    const cat = dynCatById[x.category];
+    return { amount: x.amount, name: cat ? catLabel(cat) : isRtl ? "أخرى" : "Other" };
+  }
   function renderMore() {
     if (!showMore) return null;
     const now = reportData(0), prev = reportData(-1);
-    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, onClose: () => setShowMore(false) });
+    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, history: [-1, -2, -3, -4, -5, -6].map((i) => reportData(i)), count: expenses.length, last: lastExpense(), onClose: () => setShowMore(false) });
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
