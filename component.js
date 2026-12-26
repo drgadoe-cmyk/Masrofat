@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 72;
+const APP_VERSION = 73;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -626,6 +626,11 @@ function HomeExpenses() {
   const [language, setLanguage] = useState("ar");
   const [themeColor, setThemeColor] = useState("orange");
   const [lastBackup, setLastBackup] = React.useState(() => { try { return localStorage.getItem("masroufat-last-backup") || ""; } catch (e) { return ""; } });
+  const [showMore, setShowMore] = React.useState(false);
+  const [extra, setExtra] = React.useState({ commits: [], debts: [] });
+  React.useEffect(() => {
+    window.storage.get("extra", false).then((r) => { if (r && r.value) setExtra(cleanExtra(JSON.parse(r.value))); }).catch(() => {});
+  }, []);
   const [navPick, setNavPick] = React.useState(null);
   const [showToday, setShowToday] = React.useState(false);
   const [settingsPage, setSettingsPage] = React.useState(null);
@@ -1146,6 +1151,7 @@ function HomeExpenses() {
     persistIncomes(incomes.filter((x) => x.id !== id));
   }
   function resetAll() {
+    saveExtra({ commits: [], debts: [] });
     persistExpenses([]);
     persistIncomes([]);
     setConfirmReset(false);
@@ -1160,7 +1166,8 @@ function HomeExpenses() {
       incomes,
       customCategories,
       categoryOverrides,
-      categoryOrder
+      categoryOrder,
+      extra
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -1196,6 +1203,7 @@ function HomeExpenses() {
         if (Array.isArray(data.categoryOrder)) {
           persistCategoryOrder(data.categoryOrder.filter((id) => typeof id === "string"));
         }
+        if (data.extra) saveExtra(cleanExtra(data.extra));
         setRestoreMessage(t.restoreSuccess);
       } catch (err) {
         setRestoreMessage(t.restoreError);
@@ -1216,7 +1224,7 @@ function HomeExpenses() {
   function activeNav() {
     if (navPick) return navPick;
     if (showPlanner) return plannerMode === "schedules" ? "t" : "c";
-    return showMenu ? "m" : "h";
+    return showMore ? "m" : "h";
   }
   function pickNav(key, open) {
     setNavPick(key);
@@ -1224,6 +1232,31 @@ function HomeExpenses() {
       open();
       setNavPick(null);
     }, 180);
+  }
+  function cleanExtra(x) {
+    return { commits: x && Array.isArray(x.commits) ? x.commits : [], debts: x && Array.isArray(x.debts) ? x.debts : [] };
+  }
+  function saveExtra(next) {
+    setExtra(next);
+    window.storage.set("extra", JSON.stringify(next), false).catch(() => {});
+  }
+  function openMore() {
+    const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
+    setViewMonth(cur.month);
+    setViewYear(cur.year);
+    setShowMore(true);
+  }
+  // Paying a commitment records a real expense; undoing it removes that same expense.
+  function togglePay(c) {
+    const now = reportData(0), start = now.range.slice(0, 10), id = c.id + "-" + start;
+    const paid = c.paid.includes(start);
+    persistExpenses(paid ? expenses.filter((x) => x.id !== id) : [...expenses, { id, amount: c.amount, category: "bills", note: c.name, date: todayStr() }]);
+    saveExtra({ ...extra, commits: extra.commits.map((x) => x.id === c.id ? { ...x, paid: paid ? x.paid.filter((k) => k !== start) : [...x.paid, start] } : x) });
+  }
+  function renderMore() {
+    if (!showMore) return null;
+    const now = reportData(0), prev = reportData(-1);
+    return React.createElement(window.MasroufatMore, { ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, onClose: () => setShowMore(false) });
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
@@ -2317,7 +2350,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         fold(!compactCard, 110, h("div", { style: { display: "flex", gap: 12, marginTop: 14, paddingBottom: 3 } },
           cell("\u2193", t.income, monthIncomeTotal, openIncomeSheet),
           cell("\u2191", t.expense, monthExpenseTotal))));
-    })()), renderReportReminder(), renderTodaySheet(), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
+    })()), renderReportReminder(), renderTodaySheet(), renderMore(), cardGap > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": true, style: { height: cardGap } }), loading && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#8A93A6", marginTop: 10, textAlign: "center" } }, t.loading), loadError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginTop: 10, textAlign: "center" } }, t.loadErr), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: {
       display: "flex",
       alignItems: "center",
       gap: 10,
@@ -2447,7 +2480,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
     } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true, style: { position: "absolute", top: 0, insetInlineStart: { m: "6%", c: "26%", t: "66%", h: "86%" }[activeNav()], width: "8%", height: 4, borderRadius: 4, background: theme.gaugeDark, boxShadow: `0 0 10px ${theme.gaugeDark}`, transition: "inset-inline-start 0.18s cubic-bezier(0.4, 0, 0.2, 1)", pointerEvents: "none" } }), /* @__PURE__ */ React.createElement(
       "button",
       {
-        onClick: () => pickNav("m", () => setShowMenu((v) => !v)),
+        onClick: () => pickNav("m", openMore),
         className: "nav-key",
         style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "m" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
