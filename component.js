@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 76;
+const APP_VERSION = 77;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1879,7 +1879,13 @@ function HomeExpenses() {
         },
         isRtl ? "\u203A" : "\u2039"
       )),
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 40, borderRadius: 12, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" } }, "\u{1F451}"), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 40, borderRadius: 12, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" } }, React.createElement("svg", { width: 28, height: 28, viewBox: "0 0 24 24", "aria-label": "crown" },
+      React.createElement("defs", null, React.createElement("linearGradient", { id: "crownGold", x1: 0, y1: 0, x2: 0, y2: 1 }, React.createElement("stop", { offset: "0", stopColor: "#FFE29A" }), React.createElement("stop", { offset: "1", stopColor: "#C9911F" }))),
+      React.createElement("g", { fill: "url(#crownGold)" },
+        React.createElement("path", { d: "M5 16.5 4 8.5 9 12l3-6 3 6 5-3.5-1 8z", stroke: "#C9911F", strokeWidth: 0.6, strokeLinejoin: "round" }),
+        [[4, 7.2, 1.7], [12, 4.2, 1.8], [20, 7.2, 1.7]].map(([cx, cy, r]) => React.createElement("circle", { key: cx, cx, cy, r })),
+        React.createElement("rect", { x: 5, y: 18, width: 14, height: 2.8, rx: 1 })),
+      React.createElement("circle", { cx: 12, cy: 14, r: 1.4, fill: "#E8701A" }))), /* @__PURE__ */ React.createElement(
         "button",
         {
           onClick: () => setShowMenu((v) => !v),
