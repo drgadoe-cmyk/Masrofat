@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 71;
+const APP_VERSION = 72;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1650,7 +1650,7 @@ function HomeExpenses() {
         .btn-raised:disabled { box-shadow: 0 1px 0 var(--edge); }
         /* Bottom bar buttons: every icon sits on the same raised "key" (same size for all four),
            with a darker lip underneath, and the key sinks when the button is pressed. */
-        .nav-key { -webkit-tap-highlight-color: transparent; user-select: none; }
+        .nav-key { -webkit-tap-highlight-color: transparent; user-select: none; position: relative; top: 5px; }
         .nav-cap {
           width: 40px; height: 32px; flex-shrink: 0; border-radius: 11px; margin-bottom: 5px;
           display: flex; align-items: center; justify-content: center;
