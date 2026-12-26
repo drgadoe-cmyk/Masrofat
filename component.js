@@ -303,7 +303,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 73;
+const APP_VERSION = 75;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1234,7 +1234,7 @@ function HomeExpenses() {
     }, 180);
   }
   function cleanExtra(x) {
-    return { commits: x && Array.isArray(x.commits) ? x.commits : [], debts: x && Array.isArray(x.debts) ? x.debts : [] };
+    return { commits: x && Array.isArray(x.commits) ? x.commits : [], debts: x && Array.isArray(x.debts) ? x.debts : [], seen: x && Array.isArray(x.seen) ? x.seen : [] };
   }
   function saveExtra(next) {
     setExtra(next);
@@ -1253,10 +1253,21 @@ function HomeExpenses() {
     persistExpenses(paid ? expenses.filter((x) => x.id !== id) : [...expenses, { id, amount: c.amount, category: "bills", note: c.name, date: todayStr() }]);
     saveExtra({ ...extra, commits: extra.commits.map((x) => x.id === c.id ? { ...x, paid: paid ? x.paid.filter((k) => k !== start) : [...x.paid, start] } : x) });
   }
+  function dueAlerts() {
+    const now = new Date();
+    let k = now.getFullYear() * 12 + now.getMonth();
+    const start = (n) => getPeriodRange(Math.floor(n / 12), n % 12, monthStartDay, paydayOverrides).startStr;
+    if (todayStr() < start(k)) k -= 1;
+    const seen = extra.seen || [];
+    return window.MasroufatDue(extra.commits, start(k), todayStr()).filter((a) => !seen.includes(a));
+  }
+  function redDot() {
+    return React.createElement("span", { role: "status", "aria-label": isRtl ? "ميعاد دفع قرّب" : "Payment due", style: { position: "absolute", top: -2, insetInlineEnd: -5, width: 7, height: 7, borderRadius: "50%", background: "#FF453A", boxShadow: "0 0 0 2px #1C1F30, 0 0 6px rgba(255,69,58,0.8)" } });
+  }
   function renderMore() {
     if (!showMore) return null;
     const now = reportData(0), prev = reportData(-1);
-    return React.createElement(window.MasroufatMore, { ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, onClose: () => setShowMore(false) });
+    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, onClose: () => setShowMore(false) });
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
@@ -2484,7 +2495,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         className: "nav-key",
         style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "m" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, navIcon("m")),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, React.createElement("span", { style: { position: "relative", display: "inline-flex" } }, navIcon("m"), dueAlerts().length > 0 && redDot())),
       t.more
     ), /* @__PURE__ */ React.createElement(
       "button",

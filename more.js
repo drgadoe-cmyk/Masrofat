@@ -1,3 +1,12 @@
+// Unpaid commitments due within 3 days (or late). "late" gets its own key so the dot comes back once it is overdue.
+window.MasroufatDue = function (commits, start, today) {
+  return commits.filter((c) => !c.paid.includes(start) && !(c.total && c.paid.length >= c.total)).map((c) => {
+    let due = start.slice(0, 8) + String(Math.min(c.day, 28)).padStart(2, "0");
+    if (due < start) { const d = new Date(start.slice(0, 7) + "-01T12:00:00"); d.setMonth(d.getMonth() + 1); due = d.toISOString().slice(0, 8) + due.slice(8); }
+    const left = Math.round((new Date(due) - new Date(today)) / 864e5);
+    return left <= 3 ? c.id + "|" + due + (left < 0 ? "|late" : "") : null;
+  }).filter(Boolean);
+};
 window.MasroufatMore = function (p) {
   const h = React.createElement, ar = p.ar, T = (a, e) => (ar ? a : e);
   const [page, setPage] = React.useState(null);
@@ -5,6 +14,7 @@ window.MasroufatMore = function (p) {
   const [sure, setSure] = React.useState(null);
   const n = (v) => Math.round(v).toLocaleString("en-US");
   const open = (k) => { setPage(k); setF({}); setSure(null); };
+  React.useEffect(() => { if (page === "commits" && p.alerts.length) p.markSeen(p.alerts); }, [page, p.alerts.join()]);
   const key = p.period.start, data = p.data;
   const input = (k, ph, type) => h("input", { placeholder: ph, type: type || "text", inputMode: type === "number" ? "decimal" : undefined, value: f[k] || "", onChange: (e) => setF({ ...f, [k]: e.target.value }), style: { flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", padding: 11, borderRadius: 12, border: "1px solid #E3E6EE", fontFamily: "inherit", fontSize: 14 } });
   const btn = (label, onClick, bg, color, extra) => h("button", { onClick, style: { border: "none", borderRadius: 10, padding: "6px 10px", background: bg || "#F3F5F9", color: color || "#1F2233", fontFamily: "inherit", fontWeight: 800, fontSize: 12, cursor: "pointer", ...extra } }, label);
@@ -82,6 +92,6 @@ window.MasroufatMore = function (p) {
         h("button", { onClick: close, "aria-label": T("إغلاق", "Close"), style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "✕"),
         h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800 } }, title),
         h("div", { style: { width: 34 } })),
-      page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28 } }, icon), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
+      page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28, position: "relative" } }, icon, k === "commits" && p.alerts.length > 0 && p.dot), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
         : h(React.Fragment, null, ...(page === "commits" ? commits() : page === "debts" ? debts() : advisor()))));
 };
