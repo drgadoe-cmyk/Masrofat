@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 82;
+const APP_VERSION = 88;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1172,10 +1172,32 @@ function HomeExpenses() {
     const cat = dynCatById[x.category];
     return { amount: x.amount, name: cat ? catLabel(cat) : isRtl ? "أخرى" : "Other" };
   }
+  // Last completed week, Saturday to Friday.
+  function weekRecap() {
+    const today = new Date(todayStr() + "T12:00:00Z");
+    const back = (n) => new Date(today.getTime() - n * 864e5).toISOString().slice(0, 10);
+    const toSat = (today.getUTCDay() + 1) % 7;
+    const start = back(toSat + 7), end = back(toSat + 1), prevStart = back(toSat + 14);
+    const name = (x) => { const c = dynCatById[x.category]; return c ? catLabel(c) : isRtl ? "أخرى" : "Other"; };
+    const rows = expenses.filter((x) => x.date >= start && x.date <= end).map((x) => ({ amount: x.amount, date: x.date, name: name(x) }));
+    const prevTotal = expenses.filter((x) => x.date >= prevStart && x.date < start).reduce((t2, x) => t2 + x.amount, 0);
+    return { start, end, rows, prevTotal, total: rows.reduce((t2, x) => t2 + x.amount, 0) };
+  }
+  // Messages from the advisor worth a red dot, minus the ones already read.
+  function advisorNews() {
+    const now = reportData(0), start = now.range.slice(0, 10), week = weekRecap(), out = [];
+    if (week.rows.length) out.push("week|" + week.start);
+    const elapsed = Math.round((new Date(todayStr()) - new Date(start)) / 864e5) + 1;
+    if (now.income && (balance <= 0 || (elapsed >= 5 && daysRemaining && (now.expense / elapsed) > 1.15 * (balance / daysRemaining)))) out.push("tight|" + start);
+    const last = expenses[expenses.length - 1];
+    if (last && now.income && last.date >= start && last.amount >= now.income * 0.15 && !/^c\d+-/.test(last.id)) out.push("big|" + last.id);
+    const seen = extra.seen || [];
+    return out.filter((k) => !seen.includes(k));
+  }
   function renderMore() {
     if (!showMore) return null;
     const now = reportData(0), prev = reportData(-1);
-    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, history: [-1, -2, -3, -4, -5, -6].map((i) => reportData(i)), count: expenses.length, last: lastExpense(), onClose: () => setShowMore(false) });
+    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), news: advisorNews(), week: weekRecap(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, history: [-1, -2, -3, -4, -5, -6].map((i) => reportData(i)), count: expenses.length, last: lastExpense(), onClose: () => setShowMore(false) });
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
@@ -1839,15 +1861,15 @@ function HomeExpenses() {
     React.createElement("div", { style: { fontSize: 18, fontWeight: 800 } }, t.settings),
     React.createElement("div", { style: { fontSize: 12, color: theme.gaugeDark, fontWeight: 700 } }, (isRtl ? "آخر نسخة احتياطية: " : "Last backup: ") + (lastBackup || (isRtl ? "لم تتم" : "never"))))),
 React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 } },
-  [["general","\u{1F310}","عام","General"],["security","\u{1F512}","الأمان والتنبيهات","Security & alerts"],["look","\u{1F3A8}","المظهر","Appearance"],["report","\u{1F4C4}","التقارير","Reports"],["data","\u{1F4BE}","البيانات","Data"]].map(([key, icon, ar, en]) => React.createElement("button", { key, onClick: () => setSettingsPage(key), style: { gridColumn: key === "data" ? "span 2" : "auto", minWidth: 0, background: "#fff", border: "none", borderRadius: 16, padding: "12px 10px", textAlign: "start", cursor: "pointer", fontFamily: "inherit", color: "#1F2233", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" } },
-    React.createElement("div", { style: { fontSize: 24 } }, icon),
+  [["general","\u{1F310}","عام","General"],["security","\u{1F512}","الأمان والتنبيهات","Security & alerts"],["look","\u{1F3A8}","المظهر","Appearance"],["report","\u{1F4C4}","التقارير","Reports"],["data","\u{1F4BE}","البيانات","Data"],["calc","\u{1F9EE}","الحاسبة","Calculator"]].map(([key, icon, ar, en]) => React.createElement("button", { key, onClick: () => setSettingsPage(key), style: { gridColumn: "auto", minWidth: 0, background: "#fff", border: "none", borderRadius: 16, padding: "12px 10px", textAlign: "start", cursor: "pointer", fontFamily: "inherit", color: "#1F2233", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" } },
+    React.createElement("div", { style: { fontSize: 24, minHeight: 36, display: "flex", alignItems: "center" } }, key === "calc" ? React.createElement("svg", { width: 28, height: 28, viewBox: "0 0 24 24" }, React.createElement("rect", { x: 4, y: 2, width: 16, height: 20, rx: 4, fill: theme.from }), React.createElement("rect", { x: 6.5, y: 4.5, width: 11, height: 5, rx: 1.5, fill: theme.gaugeDark }), [[8,13],[12,13],[16,13],[8,17.5],[12,17.5],[16,17.5]].map(([x, y], i) => React.createElement("circle", { key: i, cx: x, cy: y, r: 1.5, fill: i === 5 ? "#2E9E62" : "#fff" }))) : icon),
     React.createElement("div", { style: { fontSize: 13, fontWeight: 800 } }, isRtl ? ar : en),
-    React.createElement("div", { style: { fontSize: 11, color: "#8A90A0" } }, { general: (isRtl ? "العربية" : "English") + " · " + currency + " · " + monthStartDay, security: isRtl ? appLockEnabled ? "القفل مفعّل" : "القفل متوقف" : appLockEnabled ? "Lock on" : "Lock off", look: ((THEME_COLORS[themeColor] || THEME_COLORS.orange).name || {})[language], report: isRtl ? "PDF شهري" : "Monthly PDF", data: isRtl ? "نسخ واستعادة" : "Backup & restore" }[key])))),
+    React.createElement("div", { style: { fontSize: 11, color: "#8A90A0" } }, { general: (isRtl ? "العربية" : "English") + " · " + currency + " · " + monthStartDay, security: isRtl ? appLockEnabled ? "القفل مفعّل" : "القفل متوقف" : appLockEnabled ? "Lock on" : "Lock off", look: ((THEME_COLORS[themeColor] || THEME_COLORS.orange).name || {})[language], report: isRtl ? "PDF شهري" : "Monthly PDF", data: isRtl ? "نسخ واستعادة" : "Backup & restore", calc: isRtl ? "احسب بسرعة" : "Quick sums" }[key])))),
 settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null), style: { position: "fixed", inset: 0, zIndex: 28, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
   React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "80vh", overflowY: "auto", overscrollBehavior: "contain", background: "#fff", borderRadius: 22, padding: "0 16px 20px", textAlign: "start", boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
   React.createElement("div", { style: { position: "sticky", top: 0, zIndex: 2, background: "#fff", display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", gap: 10, padding: "14px 0 10px", borderBottom: "1px solid #F0F1F5" } },
     React.createElement("button", { onClick: () => setSettingsPage(null), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "#F3F5F9", color: "#1F2233" } }, "\u2715"),
-    React.createElement("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, ([["general","\u{1F310}","عام","General"],["security","\u{1F512}","الأمان والتنبيهات","Security & alerts"],["look","\u{1F3A8}","المظهر","Appearance"],["report","\u{1F4C4}","التقارير","Reports"],["data","\u{1F4BE}","البيانات","Data"]].find((r) => r[0] === settingsPage) || [])[isRtl ? 2 : 3]),
+    React.createElement("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, ([["general","\u{1F310}","عام","General"],["security","\u{1F512}","الأمان والتنبيهات","Security & alerts"],["look","\u{1F3A8}","المظهر","Appearance"],["report","\u{1F4C4}","التقارير","Reports"],["data","\u{1F4BE}","البيانات","Data"],["calc","\u{1F9EE}","الحاسبة","Calculator"]].find((r) => r[0] === settingsPage) || [])[isRtl ? 2 : 3]),
     React.createElement("div", { style: { width: 34 } })),
   settingsPage === "general" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#9AA3B2", margin: "10px 0 6px", fontWeight: 600 } }, t.language),
         /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 12, background: "#F3F5F9", borderRadius: 10, padding: 3 } }, /* @__PURE__ */ React.createElement(
@@ -2128,7 +2150,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           },
           t.noReset
         )))),
-  settingsPage === "data" && React.createElement("details", { style: { marginTop: 16, fontSize: 11, color: "#8A90A0" } }, React.createElement("summary", { style: { fontWeight: 800 } }, isRtl ? "التراخيص" : "Licenses"), React.createElement("pre", { dir: "ltr", style: { whiteSpace: "pre-wrap", textAlign: "left", fontFamily: "inherit" } }, "Category icons: Phosphor Icons (https://phosphoricons.com)\nMIT License\nCopyright (c) 2020-2021 Phosphor Icons\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n")), settingsPage === "report" && renderReportPage()))
+  settingsPage === "data" && React.createElement("details", { style: { marginTop: 16, fontSize: 11, color: "#8A90A0" } }, React.createElement("summary", { style: { fontWeight: 800 } }, isRtl ? "التراخيص" : "Licenses"), React.createElement("pre", { dir: "ltr", style: { whiteSpace: "pre-wrap", textAlign: "left", fontFamily: "inherit" } }, "Category icons: Phosphor Icons (https://phosphoricons.com)\nMIT License\nCopyright (c) 2020-2021 Phosphor Icons\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n")), settingsPage === "calc" && React.createElement(window.MasroufatCalc, { ar: isRtl, theme }), settingsPage === "report" && renderReportPage()))
       )
     ), showPaydayMonthsList && /* @__PURE__ */ React.createElement(
       "div",
@@ -2418,7 +2440,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         className: "nav-key",
         style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", height: 63, background: "none", border: "none", transition: "color 0.18s ease", color: activeNav() === "m" ? theme.gaugeDark : "#9BA1B8", fontSize: 11, lineHeight: 1.15, textAlign: "center", fontWeight: 700, cursor: "pointer", padding: 0 }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, React.createElement("span", { style: { position: "relative", display: "inline-flex" } }, navIcon("m"), dueAlerts().length > 0 && redDot())),
+      /* @__PURE__ */ React.createElement("div", { className: "nav-cap" }, React.createElement("span", { style: { position: "relative", display: "inline-flex" } }, navIcon("m"), (dueAlerts().length > 0 || advisorNews().length > 0) && redDot())),
       t.more
     ), /* @__PURE__ */ React.createElement(
       "button",
@@ -2936,6 +2958,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         "div",
         {
           onClick: (e) => e.stopPropagation(),
+          className: "add-sheet",
           style: {
             position: "relative",
             width: "100%",
@@ -2977,39 +3000,43 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         ), /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 16, background: "#F3F5F9", borderRadius: 12, padding: 4 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
+            "aria-pressed": addTab === "expense",
             onClick: () => setAddTab("expense"),
             style: {
               flex: 1,
-              padding: "9px",
-              borderRadius: 9,
+              padding: "11px",
+              borderRadius: 13,
               border: "none",
               cursor: "pointer",
               fontWeight: 700,
-              fontSize: 14,
-              background: addTab === "expense" ? "#fff" : "transparent",
-              color: addTab === "expense" ? "#E64A3B" : "#8A93A6",
-              boxShadow: addTab === "expense" ? "0 1px 3px rgba(0,0,0,0.08)" : "none"
+              fontSize: 15,
+              transition: "background 0.2s ease, color 0.2s ease",
+              background: addTab === "expense" ? "#C9372C" : "transparent",
+              color: addTab === "expense" ? "#fff" : "#8A93A6",
+              boxShadow: addTab === "expense" ? "0 3px 8px #C9372C55" : "none"
             }
           },
-          t.expense
+          "\u2191  ", t.expense
         ), /* @__PURE__ */ React.createElement(
           "button",
           {
+            "aria-pressed": addTab === "income",
             onClick: () => setAddTab("income"),
             style: {
               flex: 1,
-              padding: "9px",
-              borderRadius: 9,
+              padding: "11px",
+              borderRadius: 13,
               border: "none",
               cursor: "pointer",
               fontWeight: 700,
-              fontSize: 14,
-              background: addTab === "income" ? "#fff" : "transparent",
-              color: addTab === "income" ? "#2E9E5B" : "#8A93A6",
-              boxShadow: addTab === "income" ? "0 1px 3px rgba(0,0,0,0.08)" : "none"
+              fontSize: 15,
+              transition: "background 0.2s ease, color 0.2s ease",
+              background: addTab === "income" ? "#2E9E62" : "transparent",
+              color: addTab === "income" ? "#fff" : "#8A93A6",
+              boxShadow: addTab === "income" ? "0 3px 8px #2E9E6255" : "none"
             }
           },
-          t.income
+          "\u2193  ", t.income
         )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement(
           "input",
           {
@@ -3131,83 +3158,14 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               opacity: saving ? 0.7 : 1
             }
           },
-          saving ? t.saving : editingId ? t.saveChanges : addTab === "expense" ? t.addExpense : t.addIncome
-        ), addTab === "expense" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, margin: "14px 0 0" } }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            className: "btn-raised",
-            onClick: () => setShowNewCategoryForm(true),
-            style: {
-              "--edge": "#1F7440",
-              flex: 1,
-              padding: "8px 10px",
-              borderRadius: 20,
-              border: "1px solid #2E9E5B",
-              backgroundColor: "#2E9E5B",
-              fontSize: 13,
-              cursor: "pointer",
-              color: "#fff",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4
-            }
-          },
-          /* @__PURE__ */ React.createElement("span", null, "\u2795"),
-          /* @__PURE__ */ React.createElement("span", null, t.newCategory)
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            className: "btn-raised",
-            onClick: () => setShowCategoryManager(true),
-            style: {
-              "--edge": "#B03226",
-              flex: 1,
-              padding: "8px 10px",
-              borderRadius: 20,
-              border: "1px solid #E64A3B",
-              backgroundColor: "#E64A3B",
-              fontSize: 13,
-              cursor: "pointer",
-              color: "#fff",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4
-            }
-          },
-          /* @__PURE__ */ React.createElement("span", null, "\u270F\uFE0F"),
-          /* @__PURE__ */ React.createElement("span", null, t.manageCategories)
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            className: "btn-raised",
-            onClick: () => setShowCalculator(true),
-            style: {
-              "--edge": theme.nav || "#BB590C",
-              flex: 1,
-              padding: "8px 10px",
-              borderRadius: 20,
-              border: `1px solid ${theme.accent}`,
-              backgroundColor: theme.accent,
-              fontSize: 13,
-              cursor: "pointer",
-              color: "#fff",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4
-            }
-          },
-          /* @__PURE__ */ React.createElement("span", null, "\u{1F9EE}"),
-          /* @__PURE__ */ React.createElement("span", null, t.calculator)
-        )))
+          "\u2713  ", saving ? t.saving : editingId ? t.saveChanges : addTab === "expense" ? t.addExpense : t.addIncome
+        ), addTab === "expense" && React.createElement("div", { style: { display: "flex", gap: 8, margin: "10px 0 0" } }, [
+          ["M4 4h7v7H4zM4 13h7v7H4zM13 4h7v7h-7zM16.5 13v7M13 16.5h7", "#2E9E62", t.newCategory, () => setShowNewCategoryForm(true)],
+          ["M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "#C9372C", t.manageCategories, () => setShowCategoryManager(true)],
+          ["M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7h7M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1", "#E8701A", t.calculator, () => setShowCalculator(true)]
+        ].map(([d, color, label, onClick]) => React.createElement("button", { type: "button", key: label, onClick, style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "9px 2px", border: "none", borderRadius: 16, background: "#F3F5F9", color: "#1F2233", fontFamily: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer" } },
+          React.createElement("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d })),
+          label))))
       )
     ),
     showNewCategoryForm && /* @__PURE__ */ React.createElement(
@@ -3531,89 +3489,13 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         ))
       )
     ),
-    showCalculator && /* @__PURE__ */ React.createElement(
-      "div",
-      {
-        onClick: () => setShowCalculator(false),
-        style: { position: "fixed", inset: 0, zIndex: 45, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }
-      },
-      /* @__PURE__ */ React.createElement(
-        "div",
-        {
-          onClick: (e) => e.stopPropagation(),
-          style: {
-            position: "relative",
-            width: "100%",
-            maxWidth: 300,
-            background: "#fff",
-            borderRadius: 18,
-            boxShadow: "0 12px 32px rgba(0,0,0,0.25)",
-            padding: 18
-          }
-        },
-        /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setShowCalculator(false),
-            "aria-label": "close",
-            style: {
-              position: "absolute",
-              top: 10,
-              [isRtl ? "right" : "left"]: 10,
-              width: 28,
-              height: 28,
-              borderRadius: "50%",
-              border: "none",
-              background: "#F3F5F9",
-              color: "#8A93A6",
-              fontSize: 15,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center"
-            }
-          },
-          "\u2715"
-        ),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, marginBottom: 14, paddingInlineStart: 36 } }, t.calculator),
-        /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            className: "amount-num",
-            style: {
-              background: "#F8F9FB",
-              borderRadius: 12,
-              padding: "14px 12px",
-              marginBottom: 12,
-              fontSize: 28,
-              fontWeight: 700,
-              textAlign: "right",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              direction: "ltr"
-            }
-          },
-          calcDisplay
-        ),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, direction: "ltr" } }, /* @__PURE__ */ React.createElement("button", { onClick: calcClearAll, style: { padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#F8F9FB", color: "#E64A3B", fontWeight: 700, fontSize: 16, cursor: "pointer" } }, "C"), /* @__PURE__ */ React.createElement("button", { onClick: () => calcApplyOperator("/"), style: { padding: "14px 0", borderRadius: 10, border: "none", background: calcOperator === "/" ? theme.accent : "#F3F5F9", color: calcOperator === "/" ? "#fff" : "#3A3F4B", fontWeight: 700, fontSize: 18, cursor: "pointer" } }, "\xF7"), /* @__PURE__ */ React.createElement("button", { onClick: () => calcApplyOperator("*"), style: { padding: "14px 0", borderRadius: 10, border: "none", background: calcOperator === "*" ? theme.accent : "#F3F5F9", color: calcOperator === "*" ? "#fff" : "#3A3F4B", fontWeight: 700, fontSize: 18, cursor: "pointer" } }, "\xD7"), /* @__PURE__ */ React.createElement("button", { onClick: () => calcApplyOperator("-"), style: { padding: "14px 0", borderRadius: 10, border: "none", background: calcOperator === "-" ? theme.accent : "#F3F5F9", color: calcOperator === "-" ? "#fff" : "#3A3F4B", fontWeight: 700, fontSize: 18, cursor: "pointer" } }, "\u2212"), [7, 8, 9].map((d) => /* @__PURE__ */ React.createElement("button", { key: d, onClick: () => calcInputDigit(d), className: "amount-num", style: { padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#3A3F4B", fontWeight: 600, fontSize: 17, cursor: "pointer" } }, d)), /* @__PURE__ */ React.createElement("button", { onClick: () => calcApplyOperator("+"), style: { padding: "14px 0", borderRadius: 10, border: "none", background: calcOperator === "+" ? theme.accent : "#F3F5F9", color: calcOperator === "+" ? "#fff" : "#3A3F4B", fontWeight: 700, fontSize: 18, cursor: "pointer" } }, "+"), [4, 5, 6].map((d) => /* @__PURE__ */ React.createElement("button", { key: d, onClick: () => calcInputDigit(d), className: "amount-num", style: { padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#3A3F4B", fontWeight: 600, fontSize: 17, cursor: "pointer" } }, d)), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: calcEquals,
-            style: { gridRow: "span 2", padding: "14px 0", borderRadius: 10, border: "none", background: theme.accent, color: "#fff", fontWeight: 700, fontSize: 18, cursor: "pointer" }
-          },
-          "="
-        ), [1, 2, 3].map((d) => /* @__PURE__ */ React.createElement("button", { key: d, onClick: () => calcInputDigit(d), className: "amount-num", style: { padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#3A3F4B", fontWeight: 600, fontSize: 17, cursor: "pointer" } }, d)), /* @__PURE__ */ React.createElement("button", { onClick: () => calcInputDigit(0), className: "amount-num", style: { gridColumn: "span 2", padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#3A3F4B", fontWeight: 600, fontSize: 17, cursor: "pointer" } }, "0"), /* @__PURE__ */ React.createElement("button", { onClick: calcInputDecimal, className: "amount-num", style: { padding: "14px 0", borderRadius: 10, border: "1px solid #E4E7ED", background: "#fff", color: "#3A3F4B", fontWeight: 600, fontSize: 17, cursor: "pointer" } }, ".")),
-        /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: calcUseAsAmount,
-            style: { width: "100%", marginTop: 10, padding: "12px 0", borderRadius: 10, border: "none", background: "#2E9E5B", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" }
-          },
-          t.useAsAmount
-        )
-      )
-    )
+    showCalculator && React.createElement("div", { onClick: () => setShowCalculator(false), style: { position: "fixed", inset: 0, zIndex: 45, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
+      React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 320, maxHeight: "92vh", overflowY: "auto", background: "#fff", borderRadius: 22, padding: 14 } },
+        React.createElement("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center" } },
+          React.createElement("button", { onClick: () => setShowCalculator(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
+          React.createElement("div", { style: { flex: 1, textAlign: "center", fontWeight: 800 } }, t.calculator),
+          React.createElement("div", { style: { width: 34 } })),
+        React.createElement(window.MasroufatCalc, { ar: isRtl, theme, onUse: (v) => { setAmount(String(v)); setShowCalculator(false); } })))
   );
 }
 const ICON_DATA = {

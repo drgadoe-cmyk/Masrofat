@@ -14,6 +14,7 @@ window.MasroufatMore = function (p) {
   const [sure, setSure] = React.useState(null);
   const n = (v) => Math.round(v).toLocaleString("en-US");
   const open = (k) => { setPage(k); setF({}); setSure(null); };
+  React.useEffect(() => { if (page === "advisor" && p.news.length) p.markSeen(p.news); }, [page, p.news.join()]);
   React.useEffect(() => { if (page === "commits" && p.alerts.length) p.markSeen(p.alerts); }, [page, p.alerts.join()]);
   const key = p.period.start, data = p.data;
   const input = (k, ph, type) => h("input", { placeholder: ph, type: type || "text", inputMode: type === "number" ? "decimal" : undefined, value: f[k] || "", onChange: (e) => setF({ ...f, [k]: e.target.value }), style: { flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", padding: 11, borderRadius: 12, border: "1px solid #E3E6EE", fontFamily: "inherit", fontSize: 14 } });
@@ -115,7 +116,27 @@ window.MasroufatMore = function (p) {
 
     const color = { good: "#E9F7EF", warn: "#FFF4E3", bad: "#FDEAEA" };
     return [h("div", { style: { display: "flex", gap: 8, alignItems: "center", margin: "4px 0 8px", fontSize: 13, fontWeight: 800 } }, h("span", { style: { fontSize: 28 } }, "🧑‍💼"), T("مستشارك بيقولك:", "Your advisor says:")),
+      harvest(),
       ...talk.map((m, i) => h("div", { key: i, style: { background: color[m.tone] || "#F3F5F9", borderRadius: 16, borderStartStartRadius: 4, padding: "10px 12px", marginTop: 8, fontSize: 13, lineHeight: 1.8, fontWeight: 600 } }, m.text))];
+  }
+  function harvest() {
+    const w = p.week, money = (v) => n(v) + " " + p.currency;
+    if (!w.rows.length) return null;
+    const by = {}, perDay = {};
+    w.rows.forEach((r) => { by[r.name] = (by[r.name] || 0) + r.amount; perDay[r.date] = (perDay[r.date] || 0) + r.amount; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+    const worst = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0];
+    const dayName = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(ar ? "ar-EG" : "en-GB", { weekday: "long" });
+    const diff = w.prevTotal ? Math.round((w.total / w.prevTotal - 1) * 100) : null;
+    const verdict = diff === null ? T("ده أول أسبوع أقارن بيه، نشوف اللي جاي.", "First week to compare; let us see the next one.")
+      : diff <= -10 ? T(`برافو! صرفت أقل من الأسبوع اللي قبله بـ ${-diff}%.`, `Well done: ${-diff}% less than the week before.`)
+      : diff >= 10 ? T(`خد بالك، صرفت أكتر من الأسبوع اللي قبله بـ ${diff}%.`, `Careful: ${diff}% more than the week before.`)
+      : T("صرفك قريب من الأسبوع اللي قبله.", "About the same as the week before.");
+    return h("div", { key: "week", style: { marginTop: 8, borderRadius: 16, padding: 12, color: "#fff", background: `linear-gradient(135deg, ${p.theme.from}, ${p.theme.to})`, fontSize: 13, lineHeight: 1.8 } },
+      h("div", { style: { fontWeight: 800, color: p.theme.gaugeDark } }, "🌾 " + T("حصاد الأسبوع", "Your week")),
+      h("div", { style: { fontSize: 11, opacity: 0.75 } }, w.start + " → " + w.end),
+      h("div", null, T(`صرفت ${money(w.total)} على ${w.rows.length} عملية. أكتر بند «${top[0]}» بـ ${money(top[1])}، وأتقل يوم كان ${dayName(worst[0])} (${money(worst[1])}).`, `You spent ${money(w.total)} in ${w.rows.length} entries. Top: ${top[0]} (${money(top[1])}). Heaviest day: ${dayName(worst[0])} (${money(worst[1])}).`)),
+      h("div", { style: { fontWeight: 800 } }, verdict));
   }
   const items = [["commits", "🧾", T("التزاماتي", "Commitments"), T("إيجار وأقساط وجمعيات", "Rent and instalments")], ["debts", "🤝", T("السلف والديون", "Debts"), T("ليك وعليك", "Owed and owing")], ["advisor", "💡", T("مستشار المصاريف", "Advisor"), T("توقع آخر الشهر", "Month-end forecast")]];
   const close = () => (page ? open(null) : p.onClose());
@@ -126,6 +147,6 @@ window.MasroufatMore = function (p) {
         h("button", { onClick: close, "aria-label": T("إغلاق", "Close"), style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "✕"),
         h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800 } }, title),
         h("div", { style: { width: 34 } })),
-      page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28, position: "relative" } }, icon, k === "commits" && p.alerts.length > 0 && p.dot), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
+      page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28, position: "relative" } }, icon, k === "commits" && p.alerts.length > 0 && p.dot, k === "advisor" && p.news.length > 0 && p.dot), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
         : h(React.Fragment, null, ...(page === "commits" ? commits() : page === "debts" ? debts() : advisor()))));
 };
