@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 89;
+const APP_VERSION = 95;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1220,7 +1220,7 @@ function HomeExpenses() {
     return h("div", { onClick: () => setShowToday(false), style: { position: "fixed", inset: 0, zIndex: 40, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
       h("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, background: "#fff", borderRadius: 22, padding: 16, boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
         h("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", gap: 10, marginBottom: 12 } },
-          h("button", { onClick: () => setShowToday(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
+          h("button", { className: "x-btn", onClick: () => setShowToday(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
           h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, isRtl ? "ملخص اليوم" : "Today"),
           h("div", { style: { width: 34 } })),
         h("div", { style: { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, color: "#fff", borderRadius: 16, padding: 14, textAlign: "center" } },
@@ -1276,7 +1276,7 @@ function HomeExpenses() {
     return h("div", { style: { position: "fixed", bottom: 110, left: 16, right: 16, zIndex: 14, display: "flex", alignItems: "center", gap: 10, padding: 12, borderRadius: 16, background: "#1C1F30", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 8px 20px rgba(0,0,0,0.3)" } },
       h("span", { style: { flex: 1 } }, (isRtl ? "تقرير " : "Report ready: ") + d.title + (isRtl ? " جاهز" : "")),
       h("button", { onClick: () => { window.MasroufatReport(d); done(); }, style: { border: "none", borderRadius: 10, padding: "8px 12px", background: "#E8701A", color: "#fff", fontWeight: 800 } }, "PDF"),
-      h("button", { onClick: done, "aria-label": isRtl ? "إغلاق" : "Close", style: { border: "none", background: "none", color: "#fff", fontSize: 16 } }, "\u2715"));
+      h("button", { className: "x-btn", onClick: done, "aria-label": isRtl ? "إغلاق" : "Close", style: { border: "none", background: "none", color: "#fff", fontSize: 16 } }, "\u2715"));
   }
   function getPeriodRange(year, month, defaultDay, overrides) {
     const pad = (n) => String(n).padStart(2, "0");
@@ -1856,7 +1856,7 @@ function HomeExpenses() {
           }
         },
         React.createElement("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", justifyContent: "space-between", gap: 10, background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, color: "#fff", borderRadius: 16, padding: 14 } },
-  React.createElement("button", { onClick: () => setShowMenu(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "rgba(255,255,255,0.14)", color: "#fff" } }, "\u2715"),
+  React.createElement("button", { className: "x-btn", onClick: () => setShowMenu(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "rgba(255,255,255,0.14)", color: "#fff" } }, "\u2715"),
   React.createElement("div", { dir: isRtl ? "rtl" : "ltr", style: { flex: 1, textAlign: "start" } },
     React.createElement("div", { style: { fontSize: 18, fontWeight: 800 } }, t.settings),
     React.createElement("div", { style: { fontSize: 12, color: theme.gaugeDark, fontWeight: 700 } }, (isRtl ? "آخر نسخة احتياطية: " : "Last backup: ") + (lastBackup || (isRtl ? "لم تتم" : "never"))))),
@@ -1868,7 +1868,7 @@ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr
 settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null), style: { position: "fixed", inset: 0, zIndex: 28, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
   React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "80vh", overflowY: "auto", overscrollBehavior: "contain", background: "#fff", borderRadius: 22, padding: "0 16px 20px", textAlign: "start", boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
   React.createElement("div", { style: { position: "sticky", top: 0, zIndex: 2, background: "#fff", display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", gap: 10, padding: "14px 0 10px", borderBottom: "1px solid #F0F1F5" } },
-    React.createElement("button", { onClick: () => setSettingsPage(null), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "#F3F5F9", color: "#1F2233" } }, "\u2715"),
+    React.createElement("button", { className: "x-btn", onClick: () => setSettingsPage(null), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "#F3F5F9", color: "#1F2233" } }, "\u2715"),
     React.createElement("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, ([["general","\u{1F310}","عام","General"],["security","\u{1F512}","الأمان والتنبيهات","Security & alerts"],["look","\u{1F3A8}","المظهر","Appearance"],["report","\u{1F4C4}","التقارير","Reports"],["data","\u{1F4BE}","البيانات","Data"],["calc","\u{1F9EE}","الحاسبة","Calculator"]].find((r) => r[0] === settingsPage) || [])[isRtl ? 2 : 3]),
     React.createElement("div", { style: { width: 34 } })),
   settingsPage === "general" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#9AA3B2", margin: "10px 0 6px", fontWeight: 600 } }, t.language),
@@ -2188,7 +2188,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: () => {
               setShowPaydayMonthsList(false);
               setExpandedPaydayMonth(null);
@@ -2520,7 +2520,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 0", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: () => {
               setShowPlanner(false);
               setPlannerCategoryFilter(null);
@@ -2687,7 +2687,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 14px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: () => setPlannerCategoryFilter(null),
             "aria-label": "close",
             style: {
@@ -2753,7 +2753,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           style: { width: "100%", maxWidth: 460, margin: "0 auto", background: "#fff", borderRadius: "20px 20px 0 0", padding: "18px 18px 24px", maxHeight: "85vh", overflowY: "auto" }
         },
         React.createElement("div", { style: { position: "sticky", top: -18, zIndex: 2, background: "#fff", margin: "-18px -18px 14px", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5" } },
-        React.createElement("button", { onClick: () => setShowIncomeSheet(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { position: "absolute", top: 16, [isRtl ? "right" : "left"]: 16, width: 36, height: 36, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 18, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer" } }, "\u2715"),
+        React.createElement("button", { className: "x-btn", onClick: () => setShowIncomeSheet(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { position: "absolute", top: 16, [isRtl ? "right" : "left"]: 16, width: 36, height: 36, borderRadius: 12, border: "none", background: "#F3F5F9", color: "#1F2233", fontSize: 18, fontWeight: 700, lineHeight: 1, padding: 0, cursor: "pointer" } }, "\u2715"),
         /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }),
         /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 16, marginBottom: 4, textAlign: "center" } }, t.incomeListTitle),
         /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 10, direction: "ltr", flexDirection: isRtl ? "row" : "row-reverse" } }, /* @__PURE__ */ React.createElement(
@@ -2823,7 +2823,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           },
           /* @__PURE__ */ React.createElement(
             "button",
-            {
+            { className: "x-btn",
               onClick: () => setViewingExpenseId(null),
               "aria-label": "close",
               style: {
@@ -2895,7 +2895,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           },
           /* @__PURE__ */ React.createElement(
             "button",
-            {
+            { className: "x-btn",
               onClick: () => setViewingIncomeId(null),
               "aria-label": "close",
               style: {
@@ -2974,7 +2974,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 8px", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             type: "button",
             onClick: closeAddSheet,
             "aria-label": "close",
@@ -2997,7 +2997,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2715"
-        ), /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }), /* @__PURE__ */ React.createElement("div", { style: { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, borderRadius: 20, padding: 12, marginBottom: 6, color: "#fff" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 16, background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: 4 } }, /* @__PURE__ */ React.createElement(
+        ), /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }), /* @__PURE__ */ React.createElement("div", { style: { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, borderRadius: 18, padding: 8, marginTop: 12, marginBottom: 8, color: "#fff" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 16, background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: 4 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             "aria-pressed": addTab === "expense",
@@ -3037,7 +3037,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2193  ", t.income
-        )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 2, marginTop: 8 } }, React.createElement("div", { style: { fontSize: 12, opacity: 0.75 } }, currency), /* @__PURE__ */ React.createElement(
+        )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 6 } }, React.createElement("div", { style: { fontSize: 12, fontWeight: 800, opacity: 0.75 } }, currency), /* @__PURE__ */ React.createElement(
           "input",
           {
             type: "number",
@@ -3053,9 +3053,29 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             },
             className: "amount-num",
             autoFocus: true,
-            style: { width: "100%", boxSizing: "border-box", textAlign: "center", fontSize: 38, fontWeight: 800, fontFamily: "inherit", color: theme.gaugeDark, background: "transparent", padding: "2px 0", borderRadius: 14, outline: "none", border: amountError ? "1px solid #FF6B6B" : "1px solid transparent" }
+            style: { flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "center", fontSize: 28, fontWeight: 800, fontFamily: "inherit", color: theme.gaugeDark, background: "transparent", padding: 0, borderRadius: 10, outline: "none", border: amountError ? "1px solid #FF6B6B" : "1px solid transparent" }
           }
-        ), /* @__PURE__ */ React.createElement("label", { style: { position: "relative", display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 14px", borderRadius: 20, background: "rgba(255,255,255,0.12)", fontSize: 13, fontWeight: 700 } }, "\u{1F4C5} " + (date === todayStr() ? isRtl ? "اليوم" : "Today" : date), React.createElement("input", { type: "date", value: date, "aria-label": isRtl ? "التاريخ" : "Date", onChange: (e) => e.target.value && setDate(e.target.value), onClick: (e) => { try { e.target.showPicker(); } catch (err) {} }, style: { position: "absolute", inset: 0, width: "100%", opacity: 0 } }))), amountError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.amountErr))),
+        ), /* @__PURE__ */ React.createElement("label", { style: { position: "relative", display: "inline-flex", flexShrink: 0, alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 20, background: "rgba(255,255,255,0.12)", fontSize: 13, fontWeight: 700 } }, "\u{1F4C5} " + (date === todayStr() ? isRtl ? "اليوم" : "Today" : date), React.createElement("input", { type: "date", value: date, "aria-label": isRtl ? "التاريخ" : "Date", onChange: (e) => e.target.value && setDate(e.target.value), onClick: (e) => { try { e.target.showPicker(); } catch (err) {} }, style: { position: "absolute", inset: 0, width: "100%", opacity: 0 } }))), amountError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.amountErr)), /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            type: "text",
+            placeholder: t.notePlaceholder,
+            value: note,
+            onChange: (e) => setNote(e.target.value),
+            onKeyDown: (e) => {
+              if (e.key === "Enter") addEntry();
+            },
+            style: {
+              width: "100%",
+              padding: "9px 12px",
+              borderRadius: 10,
+              border: "1px solid #E4E7ED",
+              fontSize: 14,
+              margin: "0 0 4px",
+              boxSizing: "border-box"
+            }
+          }
+        )),
         /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "6px 18px" } }, addTab === "expense" && /* @__PURE__ */ React.createElement(
           "div",
           {
@@ -3101,28 +3121,8 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 20, color: c.color }),
             /* @__PURE__ */ React.createElement("span", { style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, catLabel(c))
           ))
-        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr), /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            type: "text",
-            placeholder: t.notePlaceholder,
-            value: note,
-            onChange: (e) => setNote(e.target.value),
-            onKeyDown: (e) => {
-              if (e.key === "Enter") addEntry();
-            },
-            style: {
-              width: "100%",
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: "1px solid #E4E7ED",
-              fontSize: 14,
-              margin: "0 0 10px",
-              boxSizing: "border-box"
-            }
-          }
-        )),
-        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "10px 18px 20px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
+        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr)),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 6, padding: "10px 12px 14px", background: theme.to } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -3130,12 +3130,13 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             onClick: addEntry,
             disabled: saving,
             style: {
-              "--edge": "#1F7440",
+              "--edge": addTab === "expense" ? "#B9530C" : "#1F7440",
+              order: 1,
               width: "100%",
               padding: "13px",
               borderRadius: 12,
               border: "none",
-              backgroundColor: "#2E9E5B",
+              backgroundColor: addTab === "expense" ? "#EC6F12" : "#2E9E5B",
               color: "#fff",
               fontWeight: 700,
               fontSize: 15,
@@ -3144,12 +3145,12 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2713  ", saving ? t.saving : editingId ? t.saveChanges : addTab === "expense" ? t.addExpense : t.addIncome
-        ), addTab === "expense" && React.createElement("div", { style: { display: "flex", gap: 8, margin: "10px 0 0" } }, [
+        ), addTab === "expense" && React.createElement("div", { style: { display: "flex", gap: 4, flexShrink: 0, order: isRtl ? 0 : 2 } }, [
           ["M4 4h7v7H4zM4 13h7v7H4zM13 4h7v7h-7zM16.5 13v7M13 16.5h7", "#2E9E62", t.newCategory, () => setShowNewCategoryForm(true)],
           ["M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "#C9372C", t.manageCategories, () => setShowCategoryManager(true)],
           ["M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7h7M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1", "#E8701A", t.calculator, () => setShowCalculator(true)]
-        ].map(([d, color, label, onClick]) => React.createElement("button", { type: "button", key: label, onClick, style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "9px 2px", border: "none", borderRadius: 16, background: "#F3F5F9", color: "#1F2233", fontFamily: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer" } },
-          React.createElement("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d })),
+        ].map(([d, color, label, onClick]) => React.createElement("button", { type: "button", key: label, onClick, style: { width: 64, height: 54, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: 0, border: "1px solid rgba(255,255,255,0.14)", borderRadius: 14, background: "rgba(255,255,255,0.08)", color: "#fff", fontFamily: "inherit", fontSize: 10, fontWeight: 700, cursor: "pointer" } },
+          React.createElement("svg", { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: color === "#C9372C" ? "#FF7A70" : color === "#2E9E62" ? "#4FD08A" : "#FF9A45", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d })),
           label))))
       )
     ),
@@ -3190,7 +3191,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: closeNewCategoryForm,
             "aria-label": "close",
             style: {
@@ -3282,7 +3283,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: () => {
               setShowCategoryManager(false);
               setEditingCategoryId(null);
@@ -3400,7 +3401,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
         },
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "18px 18px 12px", borderBottom: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
-          {
+          { className: "x-btn",
             onClick: () => setEditingCategoryId(null),
             "aria-label": "close",
             style: {
@@ -3477,7 +3478,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
     showCalculator && React.createElement("div", { onClick: () => setShowCalculator(false), style: { position: "fixed", inset: 0, zIndex: 45, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
       React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 320, maxHeight: "92vh", overflowY: "auto", background: "#fff", borderRadius: 22, padding: 14 } },
         React.createElement("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center" } },
-          React.createElement("button", { onClick: () => setShowCalculator(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
+          React.createElement("button", { className: "x-btn", onClick: () => setShowCalculator(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "\u2715"),
           React.createElement("div", { style: { flex: 1, textAlign: "center", fontWeight: 800 } }, t.calculator),
           React.createElement("div", { style: { width: 34 } })),
         React.createElement(window.MasroufatCalc, { ar: isRtl, theme, onUse: (v) => { setAmount(String(v)); setShowCalculator(false); } })))

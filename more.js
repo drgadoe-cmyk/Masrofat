@@ -15,7 +15,7 @@ window.MasroufatMore = function (p) {
   const n = (v) => Math.round(v).toLocaleString("en-US");
   const open = (k) => { setPage(k); setF({}); setSure(null); };
   React.useEffect(() => { if (page === "advisor" && p.news.length) p.markSeen(p.news); }, [page, p.news.join()]);
-  React.useEffect(() => { if (page === "commits" && p.alerts.length) p.markSeen(p.alerts); }, [page, p.alerts.join()]);
+  React.useEffect(() => { if (page === "commits" && p.alerts.length) p.markSeen(p.alerts); }, [page]);
   const key = p.period.start, data = p.data;
   const input = (k, ph, type) => h("input", { placeholder: ph, type: type || "text", inputMode: type === "number" ? "decimal" : undefined, value: f[k] || "", onChange: (e) => setF({ ...f, [k]: e.target.value }), style: { flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", padding: 11, borderRadius: 12, border: "1px solid #E3E6EE", fontFamily: "inherit", fontSize: 14 } });
   const btn = (label, onClick, bg, color, extra) => h("button", { onClick, style: { border: "none", borderRadius: 10, padding: "6px 10px", background: bg || "#F3F5F9", color: color || "#1F2233", fontFamily: "inherit", fontWeight: 800, fontSize: 12, cursor: "pointer", ...extra } }, label);
@@ -144,7 +144,7 @@ window.MasroufatMore = function (p) {
   return h("div", { onClick: p.onClose, style: { position: "fixed", inset: 0, zIndex: 40, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
     h("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "82vh", overflowY: "auto", overscrollBehavior: "contain", background: "#fff", borderRadius: 22, padding: "0 16px 16px", color: "#1F2233", textAlign: "start" } },
       h("div", { style: { position: "sticky", top: 0, zIndex: 2, background: "#fff", display: "flex", direction: "ltr", flexDirection: ar ? "row-reverse" : "row", alignItems: "center", padding: "14px 0 10px" } },
-        h("button", { onClick: close, "aria-label": T("إغلاق", "Close"), style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "✕"),
+        h("button", { className: "x-btn", onClick: close, "aria-label": T("إغلاق", "Close"), style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#F3F5F9", fontSize: 16, fontWeight: 700, padding: 0 } }, "✕"),
         h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800 } }, title),
         h("div", { style: { width: 34 } })),
       page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28, position: "relative" } }, icon, k === "commits" && p.alerts.length > 0 && p.dot, k === "advisor" && p.news.length > 0 && p.dot), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
