@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 88;
+const APP_VERSION = 89;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2997,7 +2997,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2715"
-        ), /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 16, background: "#F3F5F9", borderRadius: 12, padding: 4 } }, /* @__PURE__ */ React.createElement(
+        ), /* @__PURE__ */ React.createElement("div", { style: { width: 40, height: 4, background: "#E4E7ED", borderRadius: 2, margin: "0 auto 16px" } }), /* @__PURE__ */ React.createElement("div", { style: { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, borderRadius: 20, padding: 12, marginBottom: 6, color: "#fff" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 16, background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: 4 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             "aria-pressed": addTab === "expense",
@@ -3037,7 +3037,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2193  ", t.income
-        )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement(
+        )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 2, marginTop: 8 } }, React.createElement("div", { style: { fontSize: 12, opacity: 0.75 } }, currency), /* @__PURE__ */ React.createElement(
           "input",
           {
             type: "number",
@@ -3053,50 +3053,15 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             },
             className: "amount-num",
             autoFocus: true,
-            style: {
-              flex: 1,
-              minWidth: 0,
-              padding: "9px 10px",
-              borderRadius: 9,
-              fontSize: 14,
-              border: amountError ? "1px solid #E64A3B" : "1px solid #E4E7ED"
-            }
+            style: { width: "100%", boxSizing: "border-box", textAlign: "center", fontSize: 38, fontWeight: 800, fontFamily: "inherit", color: theme.gaugeDark, background: "transparent", padding: "2px 0", borderRadius: 14, outline: "none", border: amountError ? "1px solid #FF6B6B" : "1px solid transparent" }
           }
-        ), /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            type: "date",
-            value: date,
-            onChange: (e) => setDate(e.target.value),
-            style: { flex: 1, minWidth: 0, padding: "9px 10px", borderRadius: 9, border: "1px solid #E4E7ED", fontSize: 13, color: "#4a463d" }
-          }
-        )), amountError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.amountErr), /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            type: "text",
-            placeholder: t.notePlaceholder,
-            value: note,
-            onChange: (e) => setNote(e.target.value),
-            onKeyDown: (e) => {
-              if (e.key === "Enter") addEntry();
-            },
-            style: {
-              width: "100%",
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: "1px solid #E4E7ED",
-              fontSize: 14,
-              margin: "0 0 10px",
-              boxSizing: "border-box"
-            }
-          }
-        )),
+        ), /* @__PURE__ */ React.createElement("label", { style: { position: "relative", display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 14px", borderRadius: 20, background: "rgba(255,255,255,0.12)", fontSize: 13, fontWeight: 700 } }, "\u{1F4C5} " + (date === todayStr() ? isRtl ? "اليوم" : "Today" : date), React.createElement("input", { type: "date", value: date, "aria-label": isRtl ? "التاريخ" : "Date", onChange: (e) => e.target.value && setDate(e.target.value), onClick: (e) => { try { e.target.showPicker(); } catch (err) {} }, style: { position: "absolute", inset: 0, width: "100%", opacity: 0 } }))), amountError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.amountErr))),
         /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "6px 18px" } }, addTab === "expense" && /* @__PURE__ */ React.createElement(
           "div",
           {
             style: {
               display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
+              gridTemplateColumns: "repeat(4, 1fr)",
               gap: 8,
               margin: "10px 0",
               borderRadius: 14,
@@ -3118,8 +3083,8 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
                 padding: "8px 6px",
                 borderRadius: 14,
                 boxSizing: "border-box",
-                border: category === c.id ? `2px solid ${c.color}` : "1px solid #E4E7ED",
-                background: category === c.id ? `${c.color}1a` : "#fff",
+                border: category === c.id ? `2px solid ${theme.accent}` : "2px solid transparent",
+                background: category === c.id ? `${theme.accent}14` : "#F3F5F9",
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -3136,7 +3101,27 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 20, color: c.color }),
             /* @__PURE__ */ React.createElement("span", { style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, catLabel(c))
           ))
-        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr)),
+        ), addTab === "expense" && categoryError && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#E64A3B", marginBottom: 8 } }, t.categoryErr), /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            type: "text",
+            placeholder: t.notePlaceholder,
+            value: note,
+            onChange: (e) => setNote(e.target.value),
+            onKeyDown: (e) => {
+              if (e.key === "Enter") addEntry();
+            },
+            style: {
+              width: "100%",
+              padding: "12px 14px",
+              borderRadius: 10,
+              border: "1px solid #E4E7ED",
+              fontSize: 14,
+              margin: "0 0 10px",
+              boxSizing: "border-box"
+            }
+          }
+        )),
         /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "10px 18px 20px", borderTop: "1px solid #F0F1F5", background: "#fff" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
