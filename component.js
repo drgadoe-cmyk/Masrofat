@@ -15,7 +15,7 @@ const CATEGORIES = [
   { id: "other", ar: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0623\u062E\u0631\u0649", en: "Other", icon: "\u25A6", color: "#9E9E9E" }
 ];
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
-function DonutChart({ data, onSelect, size = 240, innerRadius = 62, outerRadius = 96, gap = 2, children }) {
+function DonutChart({ data, onSelect, size = 240, innerRadius = 62, outerRadius = 96, gap = 2, rounded, children }) {
   const cx = size / 2;
   const cy = size / 2;
   const total = data.reduce((sum, d) => sum + d.total, 0) || 1;
@@ -23,12 +23,21 @@ function DonutChart({ data, onSelect, size = 240, innerRadius = 62, outerRadius 
     const rad = (deg - 90) * Math.PI / 180;
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
   };
+  const thick = 22;
+  const mid = outerRadius - thick / 2;
+  const cap = thick / 2 / mid * 180 / Math.PI;
+  const soft = rounded && data.length > 1 && data.every((d) => d.total / total * 360 > 2 * cap + 6);
   let angle = 0;
   const slices = data.map((d) => {
     const sweep = d.total / total * 360;
     const start = angle + gap / 2;
     const end = angle + sweep - gap / 2;
     angle += sweep;
+    if (soft) {
+      const a = start - gap / 2 + cap + 2.5, b = end + gap / 2 - cap - 2.5;
+      const [ax, ay] = toXY(mid, a), [bx, by] = toXY(mid, b);
+      return React.createElement("path", { key: d.id, d: `M${ax},${ay} A${mid},${mid} 0 ${b - a > 180 ? 1 : 0} 1 ${bx},${by}`, fill: "none", stroke: d.color, strokeWidth: thick, strokeLinecap: "round", onClick: () => onSelect && onSelect(d.id), style: { cursor: "pointer", outline: "none" } });
+    }
     if (end <= start) return null;
     const large = end - start > 180 ? 1 : 0;
     const [x1, y1] = toXY(outerRadius, start);
@@ -204,7 +213,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 99;
+const APP_VERSION = 100;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1600,6 +1609,7 @@ function HomeExpenses() {
     },
     /* @__PURE__ */ React.createElement("style", null, `
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+        .planner-sheet, .planner-sheet button, .planner-sheet input { font-family: 'Cairo', sans-serif; }
         .amount-num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; }
         button:focus-visible, input:focus-visible { outline: 2px solid ${theme.accent}; outline-offset: 2px; }
         /* Raised, pressable look for the main action buttons: a darker "lip" under the button
@@ -2500,6 +2510,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       /* @__PURE__ */ React.createElement(
         "div",
         {
+          className: "planner-sheet",
           onClick: (e) => e.stopPropagation(),
           style: { position: "relative", width: "100%", maxWidth: 460, margin: "0 auto", background: "#fff", borderRadius: "20px 20px 0 0", maxHeight: "85vh", display: "flex", flexDirection: "column", overflow: "hidden" }
         },
@@ -2546,18 +2557,19 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               setPlannerCategoryFilter(null);
             },
             style: {
-              flex: "0 0 auto",
+              flex: "1 1 0",
+              minWidth: 0,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               gap: 3,
-              padding: "8px 12px",
-              borderRadius: 12,
+              padding: "8px 4px",
+              borderRadius: 14,
               cursor: "pointer",
               whiteSpace: "nowrap",
-              border: plannerTab === tab.id ? `2px solid ${theme.accent}` : "1px solid #E4E7ED",
-              background: plannerTab === tab.id ? `${theme.accent}1a` : "#fff",
-              color: plannerTab === tab.id ? theme.accent : "#8A93A6"
+              border: "none",
+              background: plannerTab === tab.id ? "linear-gradient(135deg,#1C1F30,#2E3350)" : "#F3F4F8",
+              color: plannerTab === tab.id ? theme.gaugeDark : "#8A90A0"
             }
           },
           /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18 } }, tab.icon),
@@ -2611,11 +2623,11 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             style: { padding: "6px 8px", borderRadius: 8, border: "1px solid #E4E7ED", fontSize: 12, color: "#4a463d" }
           }
         ))),
-        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 24px" } }, plannerTab === "facts" ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllExpense), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#E64A3B" } }, currency, " ", fmt(financialFacts.allTimeExpenseTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllIncome), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#2E9E5B" } }, currency, " ", fmt(financialFacts.allTimeIncomeTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAvgMonthly), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, currency, " ", fmt(financialFacts.avgMonthly))), financialFacts.topCategory && /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTopCategory), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c: financialFacts.topCategory, size: 16, color: financialFacts.topCategory.color }), " ", catLabel(financialFacts.topCategory), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { color: "#8A93A6", fontWeight: 400 } }, "(", currency, " ", fmt(financialFacts.topCategoryTotal), ")"))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTxCount), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, financialFacts.transactionsCount))) : plannerCategoryBreakdown.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noExpensesMonth) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(DonutChart, { data: plannerCategoryBreakdown, onSelect: setPlannerCategoryFilter }, /* @__PURE__ */ React.createElement("div", { style: { width: 118, textAlign: "center", lineHeight: 1.25 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#8A93A6" } }, t.plannerTotalExpense), /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 24px" } }, plannerTab === "facts" ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllExpense), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#E64A3B" } }, currency, " ", fmt(financialFacts.allTimeExpenseTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllIncome), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#2E9E5B" } }, currency, " ", fmt(financialFacts.allTimeIncomeTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAvgMonthly), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, currency, " ", fmt(financialFacts.avgMonthly))), financialFacts.topCategory && /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTopCategory), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c: financialFacts.topCategory, size: 16, color: financialFacts.topCategory.color }), " ", catLabel(financialFacts.topCategory), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { color: "#8A93A6", fontWeight: 400 } }, "(", currency, " ", fmt(financialFacts.topCategoryTotal), ")"))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTxCount), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, financialFacts.transactionsCount))) : plannerCategoryBreakdown.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noExpensesMonth) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(DonutChart, { rounded: true, data: plannerCategoryBreakdown, onSelect: setPlannerCategoryFilter }, /* @__PURE__ */ React.createElement("div", { style: { width: 118, textAlign: "center", lineHeight: 1.25 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#8A93A6" } }, t.plannerTotalExpense), /* @__PURE__ */ React.createElement(
           "div",
           {
             className: "amount-num",
-            style: { fontSize: fmt(plannerExpenseTotal).length > 8 ? 12 : 15, fontWeight: 800, color: "#E64A3B" }
+            style: { fontSize: fmt(plannerExpenseTotal).length > 8 ? 16 : 22, fontWeight: 800, color: theme.accent }
           },
           fmt(plannerExpenseTotal),
           " ",
@@ -2634,17 +2646,11 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           fmt(Math.abs(plannerRemaining)),
           " ",
           /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9, fontWeight: 700 } }, currency)
-        ))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, plannerCategoryBreakdown.map((c) => /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            key: c.id,
-            onClick: () => setPlannerCategoryFilter(c.id),
-            style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 4px", cursor: "pointer" }
-          },
-          /* @__PURE__ */ React.createElement("span", { style: { width: 12, height: 12, borderRadius: "50%", background: c.color, flexShrink: 0 } }),
-          /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontSize: 14, display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 16, color: c.color }), " ", catLabel(c)),
-          /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontSize: 14, fontWeight: 700 } }, currency, " ", fmt(c.total), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#9AA3B2", fontWeight: 400 } }, "(", Math.round(c.total / plannerExpenseTotal * 100), "%)"))
-        )))))
+        ))), plannerCategoryBreakdown.length > 0 && React.createElement("div", { style: { marginTop: 12, border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, plannerCategoryBreakdown.map((c, i) => React.createElement("div", { key: c.id, onClick: () => setPlannerCategoryFilter(c.id), style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer", borderTop: i ? "1px solid #F0F1F5" : "none" } },
+          React.createElement("span", { style: { width: 36, height: 36, borderRadius: 12, background: c.color + "1F", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, React.createElement(CatIconOrEmoji, { c, size: 16, color: c.color })),
+          React.createElement("span", { style: { flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, catLabel(c)),
+          React.createElement("span", { className: "amount-num", style: { fontSize: 14, fontWeight: 800, whiteSpace: "nowrap" } }, currency, " ", fmt(c.total)),
+          React.createElement("span", { className: "amount-num", style: { minWidth: 40, textAlign: "center", borderRadius: 8, padding: "2px 4px", fontSize: 11, fontWeight: 800, background: c.color + "1F", color: c.color } }, Math.round(c.total / plannerExpenseTotal * 100), "%"))))))
       )
     ),
     showPlanner && plannerCategoryFilter && plannerFilteredCategory && /* @__PURE__ */ React.createElement(
@@ -2656,6 +2662,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       /* @__PURE__ */ React.createElement(
         "div",
         {
+          className: "planner-sheet",
           onClick: (e) => e.stopPropagation(),
           style: {
             position: "relative",
