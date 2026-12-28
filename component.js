@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 95;
+const APP_VERSION = 98;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -214,16 +214,12 @@ const CURRENCIES = [
 ];
 const THEME_COLORS = {
   orange: { name: { ar: "داكن فاخر", en: "Luxury Dark" }, from: "#2A2E43", to: "#1C1F30", accent: "#E8701A", soft: "rgba(28,31,48,0.35)", gaugeDark: "#FF8A2A", nav: "#1C1F30" },
-  gold: { name: { ar: "أسود وذهبي", en: "Black Gold" }, from: "#2B2925", to: "#141311", accent: "#9C731C", soft: "rgba(20,19,17,0.35)", gaugeDark: "#E8C26A", nav: "#1B1A17" },
-  emerald: { name: { ar: "زمردي", en: "Emerald" }, from: "#12453D", to: "#092621", accent: "#0F8A6C", soft: "rgba(9,38,33,0.35)", gaugeDark: "#4FE0B0", nav: "#0C312B" },
-  ocean: { name: { ar: "محيطي", en: "Ocean" }, from: "#153A5B", to: "#0A1F35", accent: "#1478B8", soft: "rgba(10,31,53,0.35)", gaugeDark: "#55C7F5", nav: "#0D2842" },
-  wine: { name: { ar: "عنابي", en: "Burgundy" }, from: "#531F33", to: "#2D0F1C", accent: "#B83A62", soft: "rgba(45,15,28,0.35)", gaugeDark: "#FF8FAE", nav: "#3A1424" },
-  plum: { name: { ar: "ليلكي ليلي", en: "Midnight Plum" }, from: "#38285A", to: "#1D1433", accent: "#7A55D1", soft: "rgba(29,20,51,0.35)", gaugeDark: "#BFA2FF", nav: "#261A42" },
-  classic: { name: { ar: "\u0628\u0631\u062A\u0642\u0627\u0644\u064A", en: "Orange" }, from: "#FB8C00", to: "#D84315", accent: "#F4791F", soft: "rgba(244,121,31,0.4)", gaugeDark: "#C1440E" },
-  blue: { name: { ar: "\u0623\u0632\u0631\u0642", en: "Blue" }, from: "#3A7BF2", to: "#2159C7", accent: "#2F6FEB", soft: "rgba(47,111,235,0.4)", gaugeDark: "#123E8F" },
-  green: { name: { ar: "\u0623\u062E\u0636\u0631", en: "Green" }, from: "#4CAF50", to: "#1B5E20", accent: "#2E9E5B", soft: "rgba(46,158,91,0.4)", gaugeDark: "#0F3D12" },
-  gray: { name: { ar: "\u0631\u0635\u0627\u0635\u064A", en: "Gray" }, from: "#78909C", to: "#37474F", accent: "#607D8B", soft: "rgba(96,125,139,0.4)", gaugeDark: "#22292D" },
-  purple: { name: { ar: "\u0628\u0646\u0641\u0633\u062C\u064A", en: "Purple" }, from: "#8E5FE8", to: "#5B2C9E", accent: "#7C4DDC", soft: "rgba(124,77,220,0.4)", gaugeDark: "#4A1F7A" }
+  royal: { name: { ar: "بنفسجي ملكي", en: "Royal Purple" }, from: "#4C3A8F", to: "#2E2160", accent: "#6A4FC4", soft: "rgba(106,79,196,0.35)", gaugeDark: "#C9B8FF", nav: "#2E2160" },
+  teal: { name: { ar: "تركواز عصري", en: "Teal" }, from: "#0F766E", to: "#0C4A45", accent: "#0F766E", soft: "rgba(15,118,110,0.35)", gaugeDark: "#7FF0DC", nav: "#0C4A45" },
+  bank: { name: { ar: "أزرق بنكي", en: "Bank Blue" }, from: "#1D4ED8", to: "#1E3A8A", accent: "#1D4ED8", soft: "rgba(29,78,216,0.35)", gaugeDark: "#BFDBFE", nav: "#1E3A8A" },
+  slate: { name: { ar: "رمادي أنيق", en: "Slate" }, from: "#374151", to: "#1F2937", accent: "#475569", soft: "rgba(71,85,105,0.35)", gaugeDark: "#E2E8F0", nav: "#1F2937" },
+  brick: { name: { ar: "طوبي دافي", en: "Brick" }, from: "#A04A36", to: "#6E2E22", accent: "#A8472F", soft: "rgba(168,71,47,0.35)", gaugeDark: "#FFCDB6", nav: "#6E2E22" },
+  rose: { name: { ar: "وردي هادي", en: "Rose" }, from: "#8F3661", to: "#5E1F3E", accent: "#9D3C6A", soft: "rgba(157,60,106,0.35)", gaugeDark: "#FFC2DC", nav: "#5E1F3E" }
 };
 const TXT = {
   ar: {
@@ -632,7 +628,7 @@ function HomeExpenses() {
   const [expandedPaydayMonth, setExpandedPaydayMonth] = useState(null);
   const [showPaydayMonthsList, setShowPaydayMonthsList] = useState(false);
   const t = TXT[language];
-  const theme = THEME_COLORS[themeColor];
+  const theme = THEME_COLORS[themeColor] || THEME_COLORS.orange;
   const isRtl = language === "ar";
   useEffect(() => {
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -1275,7 +1271,7 @@ function HomeExpenses() {
     const h = React.createElement;
     return h("div", { style: { position: "fixed", bottom: 110, left: 16, right: 16, zIndex: 14, display: "flex", alignItems: "center", gap: 10, padding: 12, borderRadius: 16, background: "#1C1F30", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 8px 20px rgba(0,0,0,0.3)" } },
       h("span", { style: { flex: 1 } }, (isRtl ? "تقرير " : "Report ready: ") + d.title + (isRtl ? " جاهز" : "")),
-      h("button", { onClick: () => { window.MasroufatReport(d); done(); }, style: { border: "none", borderRadius: 10, padding: "8px 12px", background: "#E8701A", color: "#fff", fontWeight: 800 } }, "PDF"),
+      h("button", { onClick: () => { window.MasroufatReport(d); done(); }, style: { border: "none", borderRadius: 10, padding: "8px 12px", background: theme.accent, color: "#fff", fontWeight: 800 } }, "PDF"),
       h("button", { className: "x-btn", onClick: done, "aria-label": isRtl ? "إغلاق" : "Close", style: { border: "none", background: "none", color: "#fff", fontSize: 16 } }, "\u2715"));
   }
   function getPeriodRange(year, month, defaultDay, overrides) {
@@ -1815,7 +1811,7 @@ function HomeExpenses() {
         React.createElement("path", { d: "M5 16.5 4 8.5 9 12l3-6 3 6 5-3.5-1 8z", stroke: "#C9911F", strokeWidth: 0.6, strokeLinejoin: "round" }),
         [[4, 7.2, 1.7], [12, 4.2, 1.8], [20, 7.2, 1.7]].map(([cx, cy, r]) => React.createElement("circle", { key: cx, cx, cy, r })),
         React.createElement("rect", { x: 5, y: 18, width: 14, height: 2.8, rx: 1 })),
-      React.createElement("circle", { cx: 12, cy: 14, r: 1.4, fill: "#E8701A" }))), /* @__PURE__ */ React.createElement(
+      React.createElement("circle", { cx: 12, cy: 14, r: 1.4, fill: theme.accent }))), /* @__PURE__ */ React.createElement(
         "button",
         {
           onClick: () => setShowMenu((v) => !v),
@@ -2365,55 +2361,44 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       lineHeight: 1
     } }, "+"), t.noTxAfter && /* @__PURE__ */ React.createElement("span", null, t.noTxAfter)), groupedByDay.map(([day, items]) => {
       const dayTotal = items.reduce((s, x) => s + x.amount, 0);
-      return /* @__PURE__ */ React.createElement("div", { key: day, style: { background: "#fff", borderRadius: 16, marginBottom: 14, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px", borderBottom: "1px solid #F0F1F5" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: "#8A93A6" } }, formatTxDate(day, language)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#E64A3B", fontSize: 13 } }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { color: "#E64A3B", fontWeight: 700, fontSize: 14 } }, currency, " ", fmt(dayTotal)))), items.map((x, i) => {
+      const yesterday = new Date(new Date(todayStr() + "T12:00:00Z").getTime() - 864e5).toISOString().slice(0, 10);
+      return React.createElement("div", { key: day, style: { marginBottom: 14 } },
+        React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px 8px" } },
+          React.createElement("div", { style: { fontSize: 13, fontWeight: 800, color: "#1F2233" } }, day === yesterday ? isRtl ? "أمس" : "Yesterday" : formatTxDate(day, language)),
+          React.createElement("div", { className: "amount-num", style: { fontSize: 12, fontWeight: 800, color: "#C9372C", background: "#FDECEC", borderRadius: 20, padding: "3px 10px" } }, currency, " ", fmt(dayTotal))),
+        React.createElement("div", { style: { background: "#fff", borderRadius: 18, overflow: "hidden", boxShadow: "0 2px 10px rgba(0,0,0,0.06)" } }, items.map((x, i) => {
         const c = dynCatById[x.category] || catById.other;
         return /* @__PURE__ */ React.createElement(
           "div",
           {
             key: x.id,
+            role: "button",
+            tabIndex: 0,
+            onClick: () => setViewingExpenseId(x.id),
             style: {
+              cursor: "pointer",
               display: "flex",
               alignItems: "center",
               gap: 10,
-              padding: "12px 14px",
+              padding: "10px 14px",
               borderTop: i > 0 ? "1px solid #F5F6F9" : "none"
             }
           },
           /* @__PURE__ */ React.createElement("div", { style: {
             width: 38,
             height: 38,
-            borderRadius: "50%",
+            borderRadius: 14,
             flexShrink: 0,
-            background: `${c.color}22`,
+            background: `${c.color}1A`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: 17
           } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 19, color: c.color })),
           /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, textAlign: isRtl ? "right" : "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 600 } }, catLabel(c)), x.note && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#9AA3B2", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.note)),
-          /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { fontSize: 14, fontWeight: 700, minWidth: 64, textAlign: "left", color: "#E64A3B" } }, "-", fmt(x.amount)),
-          /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              onClick: () => setViewingExpenseId(x.id),
-              "aria-label": "options",
-              style: {
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                padding: 6,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 3
-              }
-            },
-            /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } }),
-            /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } }),
-            /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } })
-          )
+          /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { fontSize: 14, fontWeight: 700, minWidth: 64, textAlign: "left", color: "#E64A3B" } }, "-", fmt(x.amount))
         );
-      }));
+      })));
     }))),
     /* @__PURE__ */ React.createElement("div", { style: { position: "fixed", bottom: 0, left: 0, right: 0, maxWidth: 460, margin: "0 auto", height: 78 } }, /* @__PURE__ */ React.createElement(
       "svg",
@@ -3130,13 +3115,13 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             onClick: addEntry,
             disabled: saving,
             style: {
-              "--edge": addTab === "expense" ? "#B9530C" : "#1F7440",
+              "--edge": addTab === "expense" ? theme.nav : "#1F7440",
               order: 1,
               width: "100%",
               padding: "13px",
               borderRadius: 12,
               border: "none",
-              backgroundColor: addTab === "expense" ? "#EC6F12" : "#2E9E5B",
+              backgroundColor: addTab === "expense" ? theme.accent : "#2E9E5B",
               color: "#fff",
               fontWeight: 700,
               fontSize: 15,
@@ -3150,7 +3135,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           ["M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "#C9372C", t.manageCategories, () => setShowCategoryManager(true)],
           ["M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7h7M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1", "#E8701A", t.calculator, () => setShowCalculator(true)]
         ].map(([d, color, label, onClick]) => React.createElement("button", { type: "button", key: label, onClick, style: { width: 64, height: 54, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: 0, border: "1px solid rgba(255,255,255,0.14)", borderRadius: 14, background: "rgba(255,255,255,0.08)", color: "#fff", fontFamily: "inherit", fontSize: 10, fontWeight: 700, cursor: "pointer" } },
-          React.createElement("svg", { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: color === "#C9372C" ? "#FF7A70" : color === "#2E9E62" ? "#4FD08A" : "#FF9A45", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d })),
+          React.createElement("svg", { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: theme.gaugeDark, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d })),
           label))))
       )
     ),
