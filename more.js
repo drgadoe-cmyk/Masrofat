@@ -12,17 +12,18 @@ window.MasroufatMore = function (p) {
   const [page, setPage] = React.useState(null);
   const [f, setF] = React.useState({});
   const [sure, setSure] = React.useState(null);
+  const [hist, setHist] = React.useState(null);
   const n = (v) => Math.round(v).toLocaleString("en-US");
-  const open = (k) => { setPage(k); setF({}); setSure(null); };
+  const open = (k) => { setPage(k); setF({}); setSure(null); setHist(null); };
   React.useEffect(() => { if (page === "advisor" && p.news.length) p.markSeen(p.news); }, [page, p.news.join()]);
   React.useEffect(() => { if (page === "commits" && p.alerts.length) p.markSeen(p.alerts); }, [page]);
   const key = p.period.start, data = p.data;
   const input = (k, ph, type) => h("input", { placeholder: ph, type: type || "text", inputMode: type === "number" ? "decimal" : undefined, value: f[k] || "", onChange: (e) => setF({ ...f, [k]: e.target.value }), style: { flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", padding: 11, borderRadius: 12, border: "1px solid #E3E6EE", fontFamily: "inherit", fontSize: 14 } });
   const btn = (label, onClick, bg, color, extra) => h("button", { onClick, style: { border: "none", borderRadius: 10, padding: "6px 10px", background: bg || "#F3F5F9", color: color || "#1F2233", fontFamily: "inherit", fontWeight: 800, fontSize: 12, cursor: "pointer", ...extra } }, label);
   const dark = (label, value, sub) => h("div", { style: { flex: 1, minWidth: 0, background: `linear-gradient(135deg, ${p.theme.from}, ${p.theme.to})`, color: "#fff", borderRadius: 16, padding: 12, textAlign: "center" } }, h("div", { style: { fontSize: 12 } }, label), h("div", { style: { fontSize: 26, fontWeight: 800, color: p.theme.gaugeDark } }, value), sub && h("div", { style: { fontSize: 11, opacity: 0.85 } }, sub));
-  const row = (id, icon, name, sub, value, actions, alert) => h("div", { key: id, style: { display: "flex", gap: 10, alignItems: "center", padding: "10px 0", borderBottom: "1px solid #F0F1F5" } },
-    h("span", { style: { fontSize: 22 } }, icon),
-    h("div", { style: { flex: 1, minWidth: 0 } }, h("div", { style: { fontSize: 13, fontWeight: 800 } }, name), h("div", { style: { fontSize: 11, color: alert ? "#C9372C" : "#8A90A0" } }, sub)),
+  const row = (id, icon, name, sub, value, actions, alert, tap) => h("div", { key: id, style: { display: "flex", gap: 10, alignItems: "center", padding: "10px 0", borderBottom: "1px solid #F0F1F5" } },
+    h("span", { onClick: tap, style: { fontSize: 22, cursor: tap ? "pointer" : undefined } }, icon),
+    h("div", { onClick: tap, role: tap ? "button" : undefined, tabIndex: tap ? 0 : undefined, style: { flex: 1, minWidth: 0, cursor: tap ? "pointer" : undefined } }, h("div", { style: { fontSize: 13, fontWeight: 800 } }, name), h("div", { style: { fontSize: 11, color: alert ? "#C9372C" : "#8A90A0" } }, sub)),
     h("div", { style: { textAlign: "end" } }, h("div", { style: { fontSize: 14, fontWeight: 800 } }, value), h("div", { style: { display: "flex", gap: 4, justifyContent: "flex-end", marginTop: 3 } }, actions)));
   const remove = (list, id) => btn(sure === id ? T("تأكيد الحذف", "Confirm") : "🗑", () => { if (sure !== id) return setSure(id); p.save({ ...data, [list]: data[list].filter((x) => x.id !== id) }); }, sure === id ? "#C9372C" : undefined, sure === id ? "#fff" : undefined);
   const empty = (s) => h("div", { style: { textAlign: "center", color: "#8A90A0", fontSize: 13, padding: 16 } }, s);
@@ -42,9 +43,35 @@ window.MasroufatMore = function (p) {
       dark(T("مطلوب دفعه الشهر ده", "Still to pay this month"), p.currency + " " + n(need), T("المتاح بعد الالتزامات: ", "Free after commitments: ") + n(p.balance - need)),
       list.length ? list.map((c) => row(c.id, c.total ? "📱" : "🏠", c.name,
         c.finished ? T("خلصت كل الأقساط", "All instalments paid") : T("يوم ", "Day ") + c.day + (c.total ? " · " + c.paid.length + "/" + c.total : "") + (!c.isPaid && c.left < 0 ? T(" · متأخر", " · overdue") : !c.isPaid && c.left <= 3 ? T(" · قرّب", " · soon") : ""),
-        n(c.amount), [c.finished ? null : btn(c.isPaid ? T("✓ مدفوع", "✓ Paid") : T("ادفع", "Pay"), () => p.togglePay(c), c.isPaid ? "#E4F5EC" : "#1E8E5A", c.isPaid ? "#1E8E5A" : "#fff"), remove("commits", c.id)], !c.isPaid && !c.finished && c.left <= 3)) : empty(T("ضيف الإيجار أو قسط أو جمعية", "Add rent, an instalment or a savings circle")),
+        n(c.amount), [c.finished ? null : btn(c.isPaid ? T("✓ مدفوع", "✓ Paid") : T("ادفع", "Pay"), () => p.togglePay(c), c.isPaid ? "#E4F5EC" : "#1E8E5A", c.isPaid ? "#1E8E5A" : "#fff"), remove("commits", c.id)], !c.isPaid && !c.finished && c.left <= 3, () => setHist(c.id))) : empty(T("ضيف الإيجار أو قسط أو جمعية", "Add rent, an instalment or a savings circle")),
       h("div", { style: { marginTop: 12 } }, input("name", T("الاسم (إيجار، قسط، جمعية)", "Name")), h("div", { style: { display: "flex", gap: 6, marginTop: 6 } }, input("amount", T("المبلغ", "Amount"), "number"), input("day", T("يوم الدفع", "Due day"), "number"), input("total", T("الأقساط", "Count"), "number")), submit(T("+ إضافة التزام", "+ Add"), add))
     ];
+  }
+  // Floating page: every payment of one commitment, newest month first.
+  function history() {
+    const c = data.commits.find((x) => x.id === hist);
+    if (!c) return null;
+    const locale = ar ? "ar-EG-u-nu-latn" : "en-GB";
+    const fmt = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString(locale, { timeZone: "UTC", ...o });
+    // A period is named after its middle, so a payday late in the month counts as the next month.
+    const month = (start) => fmt(new Date(Date.parse(start + "T12:00:00Z") + 15 * 864e5).toISOString().slice(0, 10), { month: "long" });
+    const list = [...c.paid].sort().reverse().map((start) => {
+      const x = p.payments.find((r) => r.id === c.id + "-" + start);
+      return { start, date: x && x.date, amount: x ? x.amount : c.amount };
+    });
+    const orange = "#E86F1C";
+    return h("div", { onClick: (e) => { e.stopPropagation(); setHist(null); }, style: { position: "fixed", inset: 0, zIndex: 3, background: "rgba(20,26,38,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
+      h("div", { role: "dialog", "aria-label": c.name, onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "82vh", overflowY: "auto", overscrollBehavior: "contain", background: "#fff", borderRadius: 22, padding: "0 16px 16px" } },
+        h("div", { style: { position: "sticky", top: 0, background: "#fff", display: "flex", direction: "ltr", flexDirection: ar ? "row-reverse" : "row", alignItems: "center", padding: "14px 0 10px" } },
+          h("button", { className: "x-btn", onClick: () => setHist(null), "aria-label": T("إغلاق", "Close") }, "✕"),
+          h("div", { dir: ar ? "rtl" : "ltr", style: { flex: 1, minWidth: 0, textAlign: "center", fontSize: 17, fontWeight: 800 } }, (c.total ? "📱 " : "🏠 ") + c.name),
+          h("div", { style: { width: 34 } })),
+        dark(T("إجمالي المدفوع · عدد الدفعات: ", "Total paid · payments: ") + list.length, h("span", { style: { color: "#FF8A2A" } }, n(list.reduce((s, x) => s + x.amount, 0)))),
+        list.length ? list.map((x) => h("div", { key: x.start, style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "13px 2px", borderBottom: "1px solid #F0F1F5" } },
+          h("div", null,
+            h("div", { style: { fontSize: 14, fontWeight: 800 } }, x.date ? fmt(x.date, { weekday: "long" }) + " " + fmt(x.date, { day: "numeric", month: "long", year: "numeric" }) : T("التاريخ مش متسجل", "Date not recorded")),
+            h("div", { style: { fontSize: 11, color: "#8A90A0" } }, T("دفعة شهر " + month(x.start), month(x.start) + " payment"))),
+          h("b", { style: { color: orange } }, n(x.amount)))) : empty(T("لسه ما دفعتش الالتزام ده", "No payments yet"))));
   }
   function debts() {
     const sum = (mine) => data.debts.filter((d) => d.mine === mine).reduce((s, d) => s + d.amount, 0);
@@ -148,5 +175,6 @@ window.MasroufatMore = function (p) {
         h("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800 } }, title),
         h("div", { style: { width: 34 } })),
       page === null ? items.map(([k, icon, name, sub]) => h("button", { key: k, onClick: () => open(k), style: { display: "flex", gap: 12, alignItems: "center", width: "100%", marginTop: 8, padding: 14, borderRadius: 16, border: "none", background: "#F3F5F9", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } }, h("span", { style: { fontSize: 28, position: "relative" } }, icon, k === "commits" && p.alerts.length > 0 && p.dot, k === "advisor" && p.news.length > 0 && p.dot), h("span", { style: { flex: 1 } }, h("span", { style: { display: "block", fontWeight: 800, fontSize: 14 } }, name), h("span", { style: { display: "block", fontSize: 11, color: "#8A90A0" } }, sub))))
-        : h(React.Fragment, null, ...(page === "commits" ? commits() : page === "debts" ? debts() : advisor()))));
+        : h(React.Fragment, null, ...(page === "commits" ? commits() : page === "debts" ? debts() : advisor()))),
+    page === "commits" && hist && history());
 };

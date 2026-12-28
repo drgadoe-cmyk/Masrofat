@@ -204,7 +204,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 98;
+const APP_VERSION = 99;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1193,7 +1193,7 @@ function HomeExpenses() {
   function renderMore() {
     if (!showMore) return null;
     const now = reportData(0), prev = reportData(-1);
-    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), news: advisorNews(), week: weekRecap(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, history: [-1, -2, -3, -4, -5, -6].map((i) => reportData(i)), count: expenses.length, last: lastExpense(), onClose: () => setShowMore(false) });
+    return React.createElement(window.MasroufatMore, { alerts: dueAlerts(), news: advisorNews(), week: weekRecap(), dot: redDot(), markSeen: (a) => saveExtra({ ...extra, seen: [...(extra.seen || []), ...a].slice(-60) }), ar: isRtl, theme, currency, data: extra, save: saveExtra, togglePay, payments: expenses.filter((x) => /^c\d+-/.test(x.id)), balance, days: daysRemaining, today: todayStr(), period: { start: now.range.slice(0, 10) }, prevStart: prev.range.slice(0, 10), now, prev, history: [-1, -2, -3, -4, -5, -6].map((i) => reportData(i)), count: expenses.length, last: lastExpense(), onClose: () => setShowMore(false) });
   }
   function goHome() {
     const cur = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
