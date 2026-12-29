@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 109;
+const APP_VERSION = 110;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1986,9 +1986,9 @@ function HomeExpenses() {
                 go("security", "lock", "#2E9E5B", L("الأمان والتنبيهات", "Security & alerts"), appLockEnabled ? L("القفل مفعّل", "Lock on") : L("القفل متوقف", "Lock off")),
                 go("look", "palette", "#7E57C2", L("المظهر", "Appearance"), ((THEME_COLORS[themeColor] || THEME_COLORS.orange).name || {})[language])),
               h(SetCard, { label: L("أدوات وبيانات", "Tools & data") },
+                go("calc", "calc", "#C9372C", L("الحاسبة", "Calculator"), L("احسب بسرعة", "Quick sums")),
                 go("report", "doc", "#E86F1C", L("التقارير", "Reports"), L("PDF شهري", "Monthly PDF")),
-                go("data", "db", "#475A66", L("البيانات", "Data"), L("آخر نسخة احتياطية: ", "Last backup: ") + (lastBackup || L("لم تتم", "never"))),
-                go("calc", "calc", "#C9372C", L("الحاسبة", "Calculator"), L("احسب بسرعة", "Quick sums"))));
+                go("data", "db", "#475A66", L("البيانات", "Data"), L("آخر نسخة احتياطية: ", "Last backup: ") + (lastBackup || L("لم تتم", "never")))));
           })(),
 settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null), style: { position: "fixed", inset: 0, zIndex: 28, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
   React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "80vh", overflowY: "auto", overscrollBehavior: "contain", background: "#F7F8FB", borderRadius: 22, padding: "0 14px 16px", textAlign: "start", boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
@@ -2019,7 +2019,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
                   h("button", { onClick: confirmDisableAppLock, style: { padding: "6px 12px", borderRadius: 10, border: "none", background: "#E64A3B", color: "#fff", fontWeight: 800, fontSize: 12 } }, t.yesReset),
                   h("button", { onClick: () => setShowDisableLockConfirm(false), style: { padding: "6px 12px", borderRadius: 10, border: "none", background: "#F3F4F8", color: "#1F2233", fontWeight: 800, fontSize: 12 } }, t.noReset))));
             if (settingsPage === "look") return h(SetCard, { label: t.appColor },
-              h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, padding: 12 } }, Object.entries(THEME_COLORS).map(([key, c]) => h("button", { key, type: "button", onClick: () => changeTheme(key), "aria-label": c.name[language], "aria-pressed": themeColor === key, style: { background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 800, color: "#1F2233" } },
+              h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, padding: 12 } }, Object.entries(THEME_COLORS).map(([key, c]) => h("button", { key, type: "button", onClick: () => changeTheme(key), "aria-label": c.name[language], "aria-pressed": themeColor === key, style: { alignSelf: "start", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 800, color: "#1F2233" } },
                 h("span", { style: { display: "block", height: 52, marginBottom: 6, borderRadius: 14, background: `linear-gradient(135deg, ${c.from} 55%, ${c.gaugeDark} 55%)`, outline: themeColor === key ? `3px solid ${theme.accent}` : "none", outlineOffset: 2 } }), c.name[language]))));
             if (settingsPage === "data") return h("div", null,
               h(SetCard, { label: L("النسخ الاحتياطي", "Backup") },
