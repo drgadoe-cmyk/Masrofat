@@ -1,4 +1,4 @@
-const CACHE_NAME = "masroufat-v102";
+const CACHE_NAME = "masroufat-v104";
 const ASSETS = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./component.js", "./report.js", "./more.js", "./calc.js", "./licenses.txt", "./storage-shim.js", "./recharts-shim.js",

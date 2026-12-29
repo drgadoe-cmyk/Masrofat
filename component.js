@@ -213,7 +213,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 102;
+const APP_VERSION = 104;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1609,7 +1609,7 @@ function HomeExpenses() {
     },
     /* @__PURE__ */ React.createElement("style", null, `
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
-        .planner-sheet, .planner-sheet button, .planner-sheet input { font-family: 'Cairo', sans-serif; }
+        button, input, select, textarea, .planner-sheet { font-family: 'Cairo', sans-serif; }
         .amount-num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; }
         button:focus-visible, input:focus-visible { outline: 2px solid ${theme.accent}; outline-offset: 2px; }
         /* Raised, pressable look for the main action buttons: a darker "lip" under the button
@@ -2743,6 +2743,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       /* @__PURE__ */ React.createElement(
         "div",
         {
+          className: "planner-sheet",
           onClick: (e) => e.stopPropagation(),
           style: { width: "100%", maxWidth: 460, margin: "0 auto", background: "#fff", borderRadius: "20px 20px 0 0", padding: "18px 18px 24px", maxHeight: "85vh", overflowY: "auto" }
         },
@@ -2766,28 +2767,33 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             style: { background: "#F3F5F9", border: "none", borderRadius: 8, width: 28, height: 28, fontSize: 14, cursor: "pointer" }
           },
           isRtl ? "\u203A" : "\u2039"
-        )),
-        /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { textAlign: "center", color: "#2E9E5B", fontWeight: 700, fontSize: 22 } }, currency, " ", fmt(incomeSheetTotal))),
-        sortedIncomeSheetIncomes.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noIncomeMonth) : /* @__PURE__ */ React.createElement("div", { style: { background: "#fff", borderRadius: 16, border: "1px solid #F0F1F5", overflow: "hidden" } }, sortedIncomeSheetIncomes.map((x, i) => /* @__PURE__ */ React.createElement("div", { key: x.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i > 0 ? "1px solid #F5F6F9" : "none" } }, /* @__PURE__ */ React.createElement("div", { className: "amount-num", style: { fontSize: 14, fontWeight: 700, minWidth: 64, color: "#2E9E5B" } }, "+", fmt(x.amount)), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, textAlign: isRtl ? "right" : "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 600 } }, formatTxDate(x.date, language)), x.note && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#9AA3B2", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.note)), /* @__PURE__ */ React.createElement("div", { style: { width: 38, height: 38, borderRadius: "50%", flexShrink: 0, background: "#E3F6EA", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 } }, "\u{1F4B0}"), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setViewingIncomeId(x.id),
-            "aria-label": "options",
-            style: {
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 6,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 3
-            }
-          },
-          /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } }),
-          /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } }),
-          /* @__PURE__ */ React.createElement("span", { style: { width: 15, height: 2, borderRadius: 1, background: "#C7CCD6" } })
-        ))))
+        ))),
+        sortedIncomeSheetIncomes.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noIncomeMonth) : (() => {
+          const h = React.createElement;
+          const colors = [theme.accent, "#475A66", "#7E57C2", "#8D6E63", "#EC407A", "#1F6FD1", "#7CB342"];
+          const bySize = [...sortedIncomeSheetIncomes].sort((a, b) => b.amount - a.amount);
+          // The biggest income takes the accent colour; the list itself stays ordered by date.
+          const slices = sortedIncomeSheetIncomes.map((x) => ({ id: x.id, total: x.amount, color: colors[bySize.indexOf(x) % colors.length] }));
+          const totalText = fmt(incomeSheetTotal);
+          const wallet = h("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: theme.accent, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
+            h("path", { d: "M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12M16 13h.01" }));
+          return h(React.Fragment, null,
+            h(DonutChart, { data: slices, onSelect: setViewingIncomeId },
+              h("div", { style: { display: "flex", flexDirection: "column", alignItems: "center" } },
+              h("div", { style: { fontSize: 12, color: "#8A90A0" } }, isRtl ? "إجمالي الدخل" : "Total income"),
+              h("div", { className: "amount-num", style: { fontSize: totalText.length > 8 ? 18 : 24, fontWeight: 800, color: "#2E9E5B" } }, totalText),
+              h("div", { style: { fontSize: 12, color: "#8A90A0" } }, currency))),
+            h("div", { style: { marginTop: 14, border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, sortedIncomeSheetIncomes.map((x, i) =>
+              h("div", { key: x.id, onClick: () => setViewingIncomeId(x.id), style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer", borderTop: i ? "1px solid #F0F1F5" : "none" } },
+                h("span", { style: { width: 36, height: 36, borderRadius: 12, background: theme.accent + "1A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, wallet),
+                h("div", { style: { flex: 1, minWidth: 0, textAlign: isRtl ? "right" : "left" } },
+                  h("div", { style: { fontSize: 14, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.note || (isRtl ? "دخل" : "Income")),
+                  h("div", { style: { fontSize: 11, color: "#9AA3B2" } }, formatTxDate(x.date, language))),
+                h("span", { className: "amount-num", style: { fontSize: 14, fontWeight: 800, color: "#1F2233", whiteSpace: "nowrap" } }, "+", fmt(x.amount)),
+                h("span", { className: "amount-num", style: { minWidth: 40, textAlign: "center", borderRadius: 8, padding: "2px 4px", fontSize: 11, fontWeight: 800, background: slices[i].color + "1F", color: slices[i].color } }, Math.round(x.amount / (incomeSheetTotal || 1) * 100), "%"),
+                h("button", { onClick: (e) => { e.stopPropagation(); setViewingIncomeId(x.id); }, "aria-label": "options", style: { background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", flexDirection: "column", gap: 3 } },
+                  [0, 1, 2].map((k) => h("span", { key: k, style: { width: 14, height: 2, borderRadius: 1, background: "#C7CCD6" } }))))))); 
+        })()
       )
     ),
     viewingExpenseId && (() => {
