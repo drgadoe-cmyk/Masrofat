@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 110;
+const APP_VERSION = 111;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1979,7 +1979,7 @@ function HomeExpenses() {
         React.createElement("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center", gap: 10 } }, React.createElement("button", { className: "x-btn", onClick: () => setShowMenu(false), "aria-label": isRtl ? "إغلاق" : "Close", style: { width: 34, height: 34, borderRadius: 12, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 700, padding: 0, flexShrink: 0, background: "#E9EBF2", color: "#1F2233" } }, "\u2715"), React.createElement("div", { style: { flex: 1, textAlign: "center", fontSize: 17, fontWeight: 800, color: "#1F2233" } }, t.settings), React.createElement("div", { style: { width: 34 } })),
       (() => {
             const h = React.createElement, L = (ar, en) => isRtl ? ar : en;
-            const go = (key, icon, color, title, sub) => h(SetRow, { key, icon, color, title, sub, onClick: () => setSettingsPage(key), end: h("span", { style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A") });
+            const go = (key, icon, color, title, sub) => h(SetRow, { key, icon, color, title, sub, onClick: () => setSettingsPage(key), end: h("span", { dir: "ltr", style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A") });
             return h("div", null,
               h(SetCard, { label: L("التطبيق", "App") },
                 go("general", "globe", "#1F6FD1", L("عام", "General"), L("العربية", "English") + " · " + currency + " · " + L("يوم ", "day ") + monthStartDay),
@@ -2002,7 +2002,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             const pills = (items) => h("div", { style: { display: "flex", gap: 6, padding: 10 } }, items.map(([key, text, on, pick, title]) => h("button", { key, type: "button", title, "aria-pressed": on, onClick: pick, style: { flex: 1, minWidth: 0, padding: "9px 0", borderRadius: 12, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 800, fontFamily: "inherit", background: on ? "linear-gradient(135deg,#1C1F30,#2E3350)" : "#F3F4F8", color: on ? theme.gaugeDark : "#8A90A0" } }, text)));
             const step = (by, text, name) => h("button", { type: "button", "aria-label": name, onClick: () => changeMonthStartDay(monthStartDay + by), style: { width: 30, height: 30, borderRadius: 10, border: "none", background: "#F3F4F8", color: "#1F2233", fontSize: 16, cursor: "pointer" } }, text);
             const toggle = (on) => h(SetSwitch, { on, accent: theme.accent });
-            const chevron = h("span", { style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A");
+            const chevron = h("span", { dir: "ltr", style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A");
             if (settingsPage === "general") return h("div", null,
               h(SetCard, { label: t.language }, pills([["ar", t.arabic, language === "ar", () => changeLanguage("ar")], ["en", t.english, language === "en", () => changeLanguage("en")]])),
               h(SetCard, { label: L("الراتب", "Payday") },
