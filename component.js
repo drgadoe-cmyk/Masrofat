@@ -213,7 +213,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 101;
+const APP_VERSION = 102;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2294,21 +2294,23 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       const low = isLowBalance && showBalance;
       const ease = "0.38s cubic-bezier(0.4, 0, 0.2, 1)";
       const fold = (open, height, child) => h("div", { style: { maxHeight: open ? height : 0, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(-8px)", overflow: "hidden", visibility: open ? "visible" : "hidden", transition: `max-height ${ease}, opacity ${ease}, transform ${ease}, visibility ${ease}` } }, child);
-      const value = showBalance ? `${balance < 0 ? "-" : ""}${fmt(Math.abs(balance))}` : "\u2605\u2605\u2605\u2605";
+      const value = showBalance ? `${balance < 0 ? "-" : ""}${fmt(Math.abs(balance))}` : "\u2022\u2022\u2022\u2022\u2022\u2022";
       const size = value.length > 9 ? 28 : value.length > 7 ? 33 : 40;
             const cell = (arrow, label, amount, onClick) => h(onClick ? "button" : "div", { onClick, style: { flex: "1 1 0", minWidth: 0, height: 74, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, margin: 0, padding: "0 8px", borderRadius: 16, border: onClick ? "1px solid rgba(255,255,255,0.45)" : "1px solid transparent", background: onClick ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.09)", boxShadow: onClick ? "0 3px 0 rgba(0,0,0,0.3)" : "none", color: "#fff", fontFamily: "inherit", lineHeight: 1.4, cursor: onClick ? "pointer" : "default" } },
         h("div", { style: { fontSize: 14, fontWeight: 600 } }, arrow + " " + label + (onClick ? (isRtl ? "  \u2039" : "  \u203A") : "")),
-        h("div", { className: "amount-num", style: { fontSize: 18, fontWeight: 800, whiteSpace: "nowrap" } }, currency, " ", fmt(amount)));
+        h("div", { className: "amount-num", style: { fontSize: 18, fontWeight: 800, whiteSpace: "nowrap" } }, showBalance ? currency + " " + fmt(amount) : "\u2022\u2022\u2022\u2022\u2022\u2022"));
       return h(React.Fragment, null,
         h("button", { onClick: () => setShowBalance((v) => !v), "aria-label": showBalance ? "hide balance" : "show balance", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", background: "none", border: "none", padding: 0, color: "#fff", fontFamily: "inherit", textAlign: "start", cursor: "pointer" } },
           h("div", { style: { minWidth: 0 } },
             h("div", { style: { fontSize: 15, opacity: 0.75 } }, t.totalBalance),
-            h("div", { className: "amount-num", style: { fontSize: size, fontWeight: 800, lineHeight: 1.3, color: low ? "#D50000" : "#fff", textShadow: low ? "0 0 3px rgba(255,255,255,0.95), 0 0 8px rgba(255,255,255,0.7)" : "none" } }, value, showBalance && h("span", { style: { fontSize: 16, marginInlineStart: 6 } }, currency)),
+            h("div", { className: "amount-num", style: { fontSize: size, letterSpacing: showBalance ? "normal" : 3, fontWeight: 800, lineHeight: 1.3, color: low ? "#D50000" : "#fff", textShadow: low ? "0 0 3px rgba(255,255,255,0.95), 0 0 8px rgba(255,255,255,0.7)" : "none" } }, value, showBalance && h("span", { style: { fontSize: 16, marginInlineStart: 6 } }, currency)),
             isViewingCurrentPeriod && daysRemaining != null && fold(!compactCard, 32, h("div", { className: "amount-num", style: { fontSize: 13, fontWeight: 700, color: theme.gaugeDark, marginTop: 2 } }, formatDaysLeft(daysRemaining, language)))),
           h("svg", { viewBox: "0 0 96 96", style: { flexShrink: 0, width: compactCard ? 68 : 96, height: compactCard ? 68 : 96, transition: `width ${ease}, height ${ease}` } },
             h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: "rgba(255,255,255,0.16)", strokeWidth: 10 }),
             balancePct > 0 && h("circle", { cx: 48, cy: 48, r: 39, fill: "none", stroke: theme.gaugeDark, strokeWidth: 10, strokeLinecap: "round", strokeDasharray: 2 * Math.PI * 39, strokeDashoffset: 2 * Math.PI * 39 * (1 - balancePct), transform: "rotate(-90 48 48)", style: { transition: "stroke-dashoffset 0.4s ease" } }),
-            h("text", { x: 48, y: 54, textAnchor: "middle", fill: "#fff", fontSize: 18, fontWeight: 800, direction: "ltr" }, showBalance ? Math.round(balancePct * 100) + "%" : "\u2605\u2605"))),
+            showBalance ? h("text", { x: 48, y: 54, textAnchor: "middle", fill: "#fff", fontSize: 18, fontWeight: 800, direction: "ltr" }, Math.round(balancePct * 100) + "%")
+              // Crossed-out eye: the balance is hidden.
+              : h("path", { d: "M3 3l18 18M10.6 5.2A10 10 0 0 1 22 12a13 13 0 0 1-3 3.6M6.5 6.6A13 13 0 0 0 2 12s3.5 7 10 7a9 9 0 0 0 4-.9M9.9 10a3 3 0 0 0 4.1 4.2", transform: "translate(33 33) scale(1.25)", fill: "none", stroke: "#fff", strokeWidth: 2, strokeLinecap: "round" }))),
         fold(!compactCard, 110, h("div", { style: { display: "flex", gap: 12, marginTop: 14, paddingBottom: 3 } },
           cell("\u2193", t.income, monthIncomeTotal, openIncomeSheet),
           cell("\u2191", t.expense, monthExpenseTotal))));
