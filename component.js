@@ -15,6 +15,106 @@ const CATEGORIES = [
   { id: "other", ar: "\u0645\u0635\u0627\u0631\u064A\u0641 \u0623\u062E\u0631\u0649", en: "Other", icon: "\u25A6", color: "#9E9E9E" }
 ];
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+// Category list with long-press drag reordering from the handle.
+function SortableCategories({ items, onReorder, renderRow, handleLabel }) {
+  const h = React.createElement;
+  const listRef = React.useRef(null);
+  const g = React.useRef(null); // the gesture in progress
+  const [drag, setDrag] = React.useState(null);
+  const stop = () => {
+    if (!g.current) return;
+    clearTimeout(g.current.timer);
+    clearInterval(g.current.scrollTimer);
+    g.current = null;
+    setDrag(null);
+  };
+  React.useEffect(() => stop, []);
+  function update() {
+    const d = g.current;
+    const me = d.rows[d.from];
+    const last = d.rows[d.rows.length - 1];
+    const raw = d.y - d.startY + d.scroller.scrollTop - d.startScroll;
+    const dy = Math.max(d.rows[0].top - me.top, Math.min(last.top + last.height - me.top - me.height, raw));
+    // The dragged row takes a place once its leading edge passes the middle of that row.
+    let to = d.from;
+    d.rows.forEach((r, i) => {
+      const mid = r.top + r.height / 2;
+      if (i > d.from && me.top + me.height + dy > mid) to = Math.max(to, i);
+      if (i < d.from && me.top + dy < mid) to = Math.min(to, i);
+    });
+    d.to = to;
+    setDrag({ from: d.from, to, dy, height: me.height });
+  }
+  function down(e, i) {
+    if (g.current || e.button > 0) return;
+    const el = e.currentTarget;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    const d = g.current = { from: i, to: i, pointer: e.pointerId, y: e.clientY, startY: e.clientY, active: false };
+    d.timer = setTimeout(() => {
+      d.active = true;
+      d.scroller = listRef.current.parentElement;
+      d.startScroll = d.scroller.scrollTop;
+      d.startY = d.y;
+      d.rows = [...listRef.current.children].map((r) => ({ top: r.offsetTop, height: r.offsetHeight }));
+      d.scrollTimer = setInterval(() => {
+        const box = d.scroller.getBoundingClientRect();
+        const step = d.y < box.top + 50 ? -7 : d.y > box.bottom - 50 ? 7 : 0;
+        if (step) { d.scroller.scrollTop += step; update(); }
+      }, 16);
+      if (navigator.vibrate) navigator.vibrate(20);
+      update();
+    }, 300);
+  }
+  function move(e) {
+    const d = g.current;
+    if (!d || e.pointerId !== d.pointer) return;
+    d.y = e.clientY;
+    if (d.active) update();
+    else if (Math.abs(d.y - d.startY) > 10) stop();
+  }
+  function place(from, to) {
+    const ids = items.map((c) => c.id);
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    onReorder(ids);
+  }
+  function up(e) {
+    const d = g.current;
+    if (!d || e.pointerId !== d.pointer) return;
+    if (d.active && d.to !== d.from) place(d.from, d.to);
+    stop();
+  }
+  return h("div", { ref: listRef, style: { position: "relative", border: "1px solid #ECEDF3", borderRadius: 18, boxShadow: "0 4px 16px rgba(28,31,48,0.06)", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" } }, items.map((c, i) => {
+    const mine = drag && drag.from === i;
+    let shift = 0;
+    if (drag && !mine) shift = i > drag.from && i <= drag.to ? -drag.height : i < drag.from && i >= drag.to ? drag.height : 0;
+    const handle = h("button", {
+      type: "button",
+      "aria-label": handleLabel,
+      onPointerDown: (e) => down(e, i),
+      onPointerMove: move,
+      onPointerUp: up,
+      onPointerCancel: stop,
+      onContextMenu: (e) => e.preventDefault(),
+      onKeyDown: (e) => {
+        const to = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1;
+        if (to >= 0 && to < items.length) { e.preventDefault(); place(i, to); }
+      },
+      style: { display: "flex", flexDirection: "column", gap: 3, padding: "12px 8px", background: "none", border: "none", cursor: "grab", touchAction: "none" }
+    }, [0, 1, 2].map((k) => h("span", { key: k, style: { width: 16, height: 2, borderRadius: 2, background: mine ? "#E86F1C" : "#B9BFCC" } })));
+    return h("div", { key: c.id, style: {
+      position: "relative",
+      zIndex: mine ? 2 : 1,
+      padding: "8px 8px",
+      background: "#fff",
+      borderRadius: mine ? 16 : i === 0 ? "17px 17px 0 0" : i === items.length - 1 ? "0 0 17px 17px" : 0,
+      borderTop: i && !mine ? "1px solid #F0F1F5" : "none",
+      outline: mine ? "2px solid #E86F1C" : "none",
+      boxShadow: mine ? "0 14px 28px rgba(28,31,48,0.3)" : "none",
+      transform: mine ? `translateY(${drag.dy}px) scale(1.03)` : `translateY(${shift}px)`,
+      transition: drag && !mine ? "transform 0.15s" : "none"
+    } }, renderRow(c, handle));
+  }));
+}
 function DonutChart({ data, onSelect, size = 240, innerRadius = 62, outerRadius = 96, gap = 2, rounded, children }) {
   const cx = size / 2;
   const cy = size / 2;
@@ -213,7 +313,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 106;
+const APP_VERSION = 107;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -973,14 +1073,6 @@ function HomeExpenses() {
       await window.storage.set("categoryOrder", JSON.stringify(next), false);
     } catch (e) {
     }
-  }
-  function moveCategory(id, dir) {
-    const ids = visibleCategories.map((c) => c.id);
-    const i = ids.indexOf(id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    persistCategoryOrder(ids);
   }
   function deleteCategory(id) {
     persistCategoryOverrides({ ...categoryOverrides, [id]: { ...categoryOverrides[id], deleted: true } });
@@ -3306,8 +3398,9 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             }
           },
           "\u2715"
-        ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, paddingInlineStart: 36 } }, t.manageCategories)),
-        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 18px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6 } }, visibleCategories.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.id, style: { border: "1px solid #E4E7ED", borderRadius: 12, padding: "8px 10px" } }, confirmDeleteCategoryId === c.id ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#5A6072", marginBottom: 8 } }, t.deleteCategoryConfirm), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
+        ), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 17, fontWeight: 800, color: "#1F2233", textAlign: "center", padding: "0 34px" } }, t.manageCategories), React.createElement("div", { style: { fontSize: 11, color: "#8A90A0", textAlign: "center", marginTop: 4 } }, isRtl ? "اضغط مطولًا على ≡ واسحب للترتيب" : "Press and hold ≡, then drag to reorder")),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 18px" } }, React.createElement(SortableCategories, { items: visibleCategories, onReorder: persistCategoryOrder, handleLabel: isRtl ? "اسحب للترتيب" : "Drag to reorder", renderRow: (c, handle) => {
+          if (confirmDeleteCategoryId === c.id) return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#5A6072", marginBottom: 8 } }, t.deleteCategoryConfirm), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             onClick: () => deleteCategory(c.id),
@@ -3321,45 +3414,16 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             style: { flex: 1, padding: "7px", borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", color: "#8A93A6", fontSize: 12, cursor: "pointer" }
           },
           t.cancel
-        ))) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c, size: 18, color: c.color }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: "#3A3F4B" } }, catLabel(c)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 2 } }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => moveCategory(c.id, -1),
-            "aria-label": "move-up",
-            disabled: visibleCategories[0] && visibleCategories[0].id === c.id,
-            style: { width: 28, height: 15, padding: 0, borderRadius: 5, border: "1px solid #E4E7ED", background: "#fff", color: "#5A6072", fontSize: 8, lineHeight: 1, cursor: "pointer", opacity: visibleCategories[0] && visibleCategories[0].id === c.id ? 0.3 : 1 }
-          },
-          "\u25B2"
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => moveCategory(c.id, 1),
-            "aria-label": "move-down",
-            disabled: visibleCategories[visibleCategories.length - 1] && visibleCategories[visibleCategories.length - 1].id === c.id,
-            style: { width: 28, height: 15, padding: 0, borderRadius: 5, border: "1px solid #E4E7ED", background: "#fff", color: "#5A6072", fontSize: 8, lineHeight: 1, cursor: "pointer", opacity: visibleCategories[visibleCategories.length - 1] && visibleCategories[visibleCategories.length - 1].id === c.id ? 0.3 : 1 }
-          },
-          "\u25BC"
-        )), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => {
-              setEditingCategoryId(c.id);
-              setCategoryNameDraft(catLabel(c));
-              setCategoryIconDraft(c.icon);
-            },
-            "aria-label": "edit",
-            style: { width: 30, height: 30, borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", cursor: "pointer", fontSize: 13 }
-          },
-          "\u270F\uFE0F"
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setConfirmDeleteCategoryId(c.id),
-            "aria-label": "delete",
-            style: { width: 30, height: 30, borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", cursor: "pointer", fontSize: 13 }
-          },
-          "\u{1F5D1}\uFE0F"
-        ))))))
+        )));
+          const icon = (d, color) => React.createElement("svg", { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d }));
+          const action = (background) => ({ width: 34, height: 34, borderRadius: 11, border: "none", background, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 });
+          return React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
+            handle,
+            React.createElement("span", { style: { width: 36, height: 36, borderRadius: 12, background: c.color + "1F", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, React.createElement(CatIconOrEmoji, { c, size: 18, color: c.color })),
+            React.createElement("span", { style: { flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, color: "#1F2233" } }, catLabel(c)),
+            React.createElement("button", { onClick: () => { setEditingCategoryId(c.id); setCategoryNameDraft(catLabel(c)); setCategoryIconDraft(c.icon); }, "aria-label": "edit", style: action("#F3F4F8") }, icon("M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "#2E3350")),
+            React.createElement("button", { onClick: () => setConfirmDeleteCategoryId(c.id), "aria-label": "delete", style: action("#FDECEC") }, icon("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", "#C9372C")));
+        } }))
       )
     ),
     editingCategory && /* @__PURE__ */ React.createElement(
