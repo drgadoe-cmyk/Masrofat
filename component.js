@@ -322,7 +322,7 @@ function PatternPad({ onComplete, accentColor, errorColor, errorPulse }) {
     Array.from({ length: 9 }).map((_, i) => {
       const c = dotCenter(i);
       const active = path.includes(i);
-      return /* @__PURE__ */ React.createElement("g", { key: i }, /* @__PURE__ */ React.createElement("circle", { cx: c.x, cy: c.y, r: "22", fill: "none", stroke: active ? color : "#D8DCE3", strokeWidth: "2" }), /* @__PURE__ */ React.createElement("circle", { cx: c.x, cy: c.y, r: active ? 9 : 6, fill: active ? color : "#C7CCD6" }));
+      return React.createElement("g", { key: i }, React.createElement("circle", { cx: c.x, cy: c.y, r: 22, fill: active ? color : "transparent", opacity: 0.22 }), React.createElement("circle", { cx: c.x, cy: c.y, r: active ? 10 : 7, fill: active ? color : "rgba(255,255,255,0.4)" }));
     })
   );
 }
@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 111;
+const APP_VERSION = 112;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1775,18 +1775,18 @@ function HomeExpenses() {
       position: "fixed",
       inset: 0,
       zIndex: 100,
-      background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
+      background: `linear-gradient(165deg, ${theme.to}, #141723)`,
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
       padding: 24
-    } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 40, marginBottom: 10 } }, "\u{1F512}"), /* @__PURE__ */ React.createElement("div", { style: { color: "#fff", fontSize: 15, fontWeight: 600, marginBottom: 18, textAlign: "center" } }, t.unlockTitle), /* @__PURE__ */ React.createElement("div", { style: { background: "#fff", borderRadius: 20, padding: 20 } }, /* @__PURE__ */ React.createElement(
+    } }, /* @__PURE__ */ React.createElement("div", { style: { width: 64, height: 64, flexShrink: 0, borderRadius: 22, background: theme.gaugeDark + "22", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 } }, React.createElement("svg", { width: 30, height: 30, viewBox: "0 0 24 24", fill: "none", stroke: theme.gaugeDark, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3M12 14.5v2" }))), React.createElement("div", { style: { color: "#fff", fontSize: 20, fontWeight: 800, marginBottom: 18, textAlign: "center" } }, t.unlockTitle), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
       PatternPad,
       {
         onComplete: attemptUnlock,
-        accentColor: theme.accent,
-        errorColor: "#E64A3B",
+        accentColor: theme.gaugeDark,
+        errorColor: "#FF5A4A",
         errorPulse: !!lockError
       }
     )), /* @__PURE__ */ React.createElement("div", { style: { height: 20, marginTop: 10 } }, lockError && /* @__PURE__ */ React.createElement("div", { style: { color: "#fff", background: "rgba(230,74,59,0.9)", padding: "4px 12px", borderRadius: 8, fontSize: 12, fontWeight: 700 } }, lockError)), biometricCredentialId && /* @__PURE__ */ React.createElement(
@@ -1798,24 +1798,24 @@ function HomeExpenses() {
           display: "flex",
           alignItems: "center",
           gap: 8,
-          background: "rgba(255,255,255,0.16)",
+          background: "rgba(255,255,255,0.08)",
           border: "none",
-          borderRadius: 14,
-          padding: "10px 18px",
+          borderRadius: 30,
+          padding: "11px 26px",
           color: "#fff",
           fontWeight: 700,
           fontSize: 14,
           cursor: "pointer"
         }
       },
-      /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18 } }, "\u{1F513}"),
+      /* @__PURE__ */ React.createElement("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: theme.gaugeDark, strokeWidth: 1.8, strokeLinecap: "round", "aria-hidden": true }, React.createElement("path", { d: "M5 11a7 7 0 0 1 14 0v2M8 12v-1a4 4 0 0 1 8 0v3c0 2 .5 3 1 4M12 11v3c0 3 1 5 2 6M8 15c0 2 .5 3.5 1.5 5M5 15v1" })),
       t.useFingerprint
     )),
-    lockSetupStep && /* @__PURE__ */ React.createElement("div", { style: { position: "fixed", inset: 0, zIndex: 100, background: "rgba(20,26,38,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { background: "#fff", borderRadius: 20, padding: 24, width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center" } }, lockSetupStep === "askBiometric" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 40, marginBottom: 10 } }, "\u{1F446}"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 15, fontWeight: 700, marginBottom: 18, textAlign: "center" } }, t.addFingerprintQ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, width: "100%" } }, /* @__PURE__ */ React.createElement(
+    lockSetupStep && /* @__PURE__ */ React.createElement("div", { style: { position: "fixed", inset: 0, zIndex: 100, background: `linear-gradient(165deg, ${theme.to}, #141723)`, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { margin: "auto", width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center" } }, lockSetupStep === "askBiometric" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 40, marginBottom: 10 } }, "\u{1F446}"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 15, fontWeight: 700, marginBottom: 18, textAlign: "center" } }, t.addFingerprintQ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, width: "100%" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => setLockSetupStep(null),
-        style: { flex: 1, padding: "12px", borderRadius: 12, border: "1px solid #E4E7ED", background: "#fff", color: "#4a4f5a", fontWeight: 700, fontSize: 14, cursor: "pointer" }
+        style: { flex: 1, padding: "12px", borderRadius: 12, border: "none", background: "rgba(255,255,255,0.08)", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" }
       },
       t.skip
     ), /* @__PURE__ */ React.createElement(
@@ -1825,15 +1825,15 @@ function HomeExpenses() {
         style: { flex: 1, padding: "12px", borderRadius: 12, border: "none", background: theme.accent, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" }
       },
       t.useFingerprint
-    ))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 15, fontWeight: 700, marginBottom: 16, textAlign: "center" } }, lockSetupStep === "draw" ? t.setPatternTitle : t.confirmPatternTitle), /* @__PURE__ */ React.createElement(
+    ))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { width: 64, height: 64, flexShrink: 0, borderRadius: 22, background: theme.gaugeDark + "22", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 } }, React.createElement("svg", { width: 30, height: 30, viewBox: "0 0 24 24", fill: "none", stroke: theme.gaugeDark, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3M12 14.5v2" }))), React.createElement("div", { style: { fontSize: 20, fontWeight: 800, textAlign: "center" } }, lockSetupStep === "draw" ? t.setPatternTitle : t.confirmPatternTitle), React.createElement("div", { style: { fontSize: 12, color: "#A8AEC4", margin: "4px 0 16px" } }, isRtl ? "\u0648\u0635\u0651\u0644 \u0664 \u0646\u0642\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" : "Connect at least 4 dots"), /* @__PURE__ */ React.createElement(
       PatternPad,
       {
         onComplete: handlePatternDrawn,
-        accentColor: theme.accent,
-        errorColor: "#E64A3B",
+        accentColor: theme.gaugeDark,
+        errorColor: "#FF5A4A",
         errorPulse: !!lockError
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { height: 20, marginTop: 8 } }, lockError && /* @__PURE__ */ React.createElement("div", { style: { color: "#E64A3B", fontSize: 12, fontWeight: 700 } }, lockError)), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { height: 20, marginTop: 8 } }, lockError && /* @__PURE__ */ React.createElement("div", { style: { color: "#FF8A7E", fontSize: 12, fontWeight: 700 } }, lockError)), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => {
@@ -1841,7 +1841,7 @@ function HomeExpenses() {
           setLockError("");
           setFirstPatternDraw(null);
         },
-        style: { marginTop: 4, background: "none", border: "none", color: "#9AA3B2", fontSize: 13, cursor: "pointer", textDecoration: "underline" }
+        style: { marginTop: 10, background: "rgba(255,255,255,0.08)", border: "none", borderRadius: 30, padding: "11px 34px", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer" }
       },
       t.cancel
     )))),
