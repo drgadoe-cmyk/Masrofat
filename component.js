@@ -213,7 +213,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 104;
+const APP_VERSION = 105;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2784,15 +2784,13 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               h("div", { className: "amount-num", style: { fontSize: totalText.length > 8 ? 18 : 24, fontWeight: 800, color: "#2E9E5B" } }, totalText),
               h("div", { style: { fontSize: 12, color: "#8A90A0" } }, currency))),
             h("div", { style: { marginTop: 14, border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, sortedIncomeSheetIncomes.map((x, i) =>
-              h("div", { key: x.id, onClick: () => setViewingIncomeId(x.id), style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer", borderTop: i ? "1px solid #F0F1F5" : "none" } },
+              h("div", { key: x.id, role: "button", tabIndex: 0, onClick: () => setViewingIncomeId(x.id), style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer", borderTop: i ? "1px solid #F0F1F5" : "none" } },
                 h("span", { style: { width: 36, height: 36, borderRadius: 12, background: theme.accent + "1A", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, wallet),
                 h("div", { style: { flex: 1, minWidth: 0, textAlign: isRtl ? "right" : "left" } },
                   h("div", { style: { fontSize: 14, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.note || (isRtl ? "دخل" : "Income")),
                   h("div", { style: { fontSize: 11, color: "#9AA3B2" } }, formatTxDate(x.date, language))),
                 h("span", { className: "amount-num", style: { fontSize: 14, fontWeight: 800, color: "#1F2233", whiteSpace: "nowrap" } }, "+", fmt(x.amount)),
-                h("span", { className: "amount-num", style: { minWidth: 40, textAlign: "center", borderRadius: 8, padding: "2px 4px", fontSize: 11, fontWeight: 800, background: slices[i].color + "1F", color: slices[i].color } }, Math.round(x.amount / (incomeSheetTotal || 1) * 100), "%"),
-                h("button", { onClick: (e) => { e.stopPropagation(); setViewingIncomeId(x.id); }, "aria-label": "options", style: { background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", flexDirection: "column", gap: 3 } },
-                  [0, 1, 2].map((k) => h("span", { key: k, style: { width: 14, height: 2, borderRadius: 1, background: "#C7CCD6" } }))))))); 
+                h("span", { className: "amount-num", style: { minWidth: 40, textAlign: "center", borderRadius: 8, padding: "2px 4px", fontSize: 11, fontWeight: 800, background: slices[i].color + "1F", color: slices[i].color } }, Math.round(x.amount / (incomeSheetTotal || 1) * 100), "%"))))); 
         })()
       )
     ),
@@ -2917,7 +2915,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             },
             "\u2715"
           ),
-          /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", marginTop: 10, marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", { style: { width: 72, height: 72, borderRadius: "50%", background: "#2E9E5B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32 } }, "\u{1F4B0}"), /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 18, marginTop: 10 } }, t.income)),
+          /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", marginTop: 10, marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", { style: { width: 72, height: 72, borderRadius: "50%", background: theme.accent + "1A", display: "flex", alignItems: "center", justifyContent: "center" } }, React.createElement("svg", { width: 34, height: 34, viewBox: "0 0 24 24", fill: "none", stroke: theme.accent, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, React.createElement("path", { d: "M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12M16 13h.01" }))), /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 18, marginTop: 10 } }, t.income)),
           /* @__PURE__ */ React.createElement("div", { style: { borderTop: "1px solid #F0F1F5" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", padding: "14px 4px", borderBottom: "1px solid #F0F1F5" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#9AA3B2", fontSize: 13 } }, t.detailCategory), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600, fontSize: 14 } }, t.income)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", padding: "14px 4px", borderBottom: "1px solid #F0F1F5" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#9AA3B2", fontSize: 13 } }, t.detailAmount), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 600, fontSize: 14 } }, currency, " ", fmt(x.amount))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", padding: "14px 4px", borderBottom: "1px solid #F0F1F5" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#9AA3B2", fontSize: 13 } }, t.detailDate), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600, fontSize: 14 } }, formatTxDate(x.date, language))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", padding: "14px 4px" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#9AA3B2", fontSize: 13 } }, t.detailNote), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600, fontSize: 14 } }, x.note || t.noNote))),
           /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, marginTop: 18 } }, /* @__PURE__ */ React.createElement(
             "button",
