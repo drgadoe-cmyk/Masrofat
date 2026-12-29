@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 112;
+const APP_VERSION = 113;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2014,10 +2014,15 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               h(SetCard, null,
                 h(SetRow, { icon: "bell", color: "#E86F1C", title: t.notifications, onClick: toggleNotifications, label: "toggle notifications", end: toggle(notificationsEnabled) }),
                 h(SetRow, { icon: "lock", color: "#2E9E5B", title: t.appLock, sub: t.appLockHint, onClick: () => appLockEnabled ? requestDisableAppLock() : startEnableAppLock(), label: "toggle app lock", end: toggle(appLockEnabled) }),
-                showDisableLockConfirm && h("div", { style: { display: "flex", gap: 8, alignItems: "center", padding: 12 } },
-                  h("span", { style: { fontSize: 11, flex: 1 } }, t.disableLockConfirm),
-                  h("button", { onClick: confirmDisableAppLock, style: { padding: "6px 12px", borderRadius: 10, border: "none", background: "#E64A3B", color: "#fff", fontWeight: 800, fontSize: 12 } }, t.yesReset),
-                  h("button", { onClick: () => setShowDisableLockConfirm(false), style: { padding: "6px 12px", borderRadius: 10, border: "none", background: "#F3F4F8", color: "#1F2233", fontWeight: 800, fontSize: 12 } }, t.noReset))));
+                showDisableLockConfirm && h("div", { role: "alertdialog", "aria-modal": true, "aria-label": L("إلغاء قفل التطبيق", "Turn off app lock"), onClick: (e) => { e.stopPropagation(); setShowDisableLockConfirm(false); }, style: { position: "fixed", inset: 0, zIndex: 60, background: "rgba(20,26,38,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 } },
+                  h("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 320, background: "#fff", borderRadius: 24, padding: "22px 18px 16px", textAlign: "center", color: "#1F2233" } },
+                    h("div", { style: { width: 60, height: 60, borderRadius: 20, background: "#FDECEC", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" } },
+                      h("svg", { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "#C9372C", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }, h("path", { d: "M6 11h12v9H6zM8 11V7a4 4 0 0 1 7.5-2" }))),
+                    h("div", { style: { fontSize: 17, fontWeight: 800 } }, L("إلغاء قفل التطبيق", "Turn off app lock")),
+                    h("div", { style: { fontSize: 13, lineHeight: 1.8, color: "#6B7183", margin: "8px 0 18px" } }, L("سيتم إيقاف حماية التطبيق، ولن يُطلب النمط أو البصمة عند فتحه. هل تريد المتابعة؟", "App protection will be turned off, and no pattern or fingerprint will be asked when it opens. Continue?")),
+                    h("div", { style: { display: "flex", gap: 8 } },
+                      h("button", { type: "button", onClick: () => setShowDisableLockConfirm(false), style: { flex: 1, padding: "12px 0", borderRadius: 14, border: "none", background: "#F3F4F8", color: "#1F2233", fontWeight: 800, fontSize: 13, cursor: "pointer" } }, L("تراجع", "Keep lock")),
+                      h("button", { type: "button", onClick: confirmDisableAppLock, style: { flex: 1, padding: "12px 0", borderRadius: 14, border: "none", background: "#C9372C", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer" } }, L("إلغاء القفل", "Turn off")))))));
             if (settingsPage === "look") return h(SetCard, { label: t.appColor },
               h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, padding: 12 } }, Object.entries(THEME_COLORS).map(([key, c]) => h("button", { key, type: "button", onClick: () => changeTheme(key), "aria-label": c.name[language], "aria-pressed": themeColor === key, style: { alignSelf: "start", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 800, color: "#1F2233" } },
                 h("span", { style: { display: "block", height: 52, marginBottom: 6, borderRadius: 14, background: `linear-gradient(135deg, ${c.from} 55%, ${c.gaugeDark} 55%)`, outline: themeColor === key ? `3px solid ${theme.accent}` : "none", outlineOffset: 2 } }), c.name[language]))));
