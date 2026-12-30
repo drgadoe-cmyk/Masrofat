@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 119;
+const APP_VERSION = 120;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1957,7 +1957,6 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               h(SetCard, { label: t.language }, pills([["ar", t.arabic, language === "ar", () => changeLanguage("ar")], ["en", t.english, language === "en", () => changeLanguage("en")]])),
               h(SetCard, { label: L("الراتب", "Payday") },
                 h(SetRow, { icon: "cal", color: "#E86F1C", title: t.monthStart, end: h("span", { dir: "ltr", style: { display: "flex", alignItems: "center", gap: 8 } }, step(-1, "\u2212", "-"), h("b", { className: "amount-num" }, monthStartDay), step(1, "+", "+")) }),
-                note(t.monthStartHint),
                 h(SetRow, { icon: "cal", color: "#475A66", title: t.customizePayday, sub: t.showMonthsList, onClick: () => setShowPaydayMonthsList(true), end: chevron })),
               h(SetCard, { label: t.currency }, pills(CURRENCIES.map((cur) => [cur.code, cur.code, currency === cur.code, () => changeCurrency(cur.code), cur[language]]))));
             if (settingsPage === "security") return h("div", null,
