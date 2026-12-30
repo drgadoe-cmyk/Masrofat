@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 113;
+const APP_VERSION = 114;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -758,6 +758,7 @@ function HomeExpenses() {
   const [showPaydayEditor, setShowPaydayEditor] = useState(false);
   const [expandedPaydayMonth, setExpandedPaydayMonth] = useState(null);
   const [showPaydayMonthsList, setShowPaydayMonthsList] = useState(false);
+  const [paydayDraft, setPaydayDraft] = useState(1);
   const t = TXT[language];
   const theme = THEME_COLORS[themeColor] || THEME_COLORS.orange;
   const isRtl = language === "ar";
@@ -2041,128 +2042,46 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           })(),
           settingsPage === "data" && React.createElement("details", { style: { marginTop: 12, padding: 14, background: "#fff", border: "1px solid #ECEDF3", borderRadius: 18, fontSize: 11, color: "#8A90A0" } }, React.createElement("summary", { style: { fontWeight: 800 } }, isRtl ? "التراخيص" : "Licenses"), React.createElement("pre", { dir: "ltr", style: { whiteSpace: "pre-wrap", textAlign: "left", fontFamily: "inherit" } }, "Category icons: Phosphor Icons (https://phosphoricons.com)\nMIT License\nCopyright (c) 2020-2021 Phosphor Icons\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n")), settingsPage === "calc" && React.createElement(window.MasroufatCalc, { ar: isRtl, theme }), settingsPage === "report" && renderReportPage()))
       )
-    ), showPaydayMonthsList && /* @__PURE__ */ React.createElement(
-      "div",
-      {
-        onClick: () => {
-          setShowPaydayMonthsList(false);
-          setExpandedPaydayMonth(null);
-        },
-        style: {
-          position: "fixed",
-          inset: 0,
-          zIndex: 30,
-          background: "rgba(20,26,38,0.45)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 20
-        }
-      },
-      /* @__PURE__ */ React.createElement(
-        "div",
-        {
-          onClick: (e) => e.stopPropagation(),
-          style: {
-            position: "relative",
-            width: "100%",
-            maxWidth: 320,
-            maxHeight: "80vh",
-            overflowY: "auto",
-            background: "#fff",
-            borderRadius: 18,
-            boxShadow: "0 12px 32px rgba(0,0,0,0.25)",
-            padding: 18
-          }
-        },
-        /* @__PURE__ */ React.createElement(
-          "button",
-          { className: "x-btn",
-            onClick: () => {
-              setShowPaydayMonthsList(false);
-              setExpandedPaydayMonth(null);
-            },
-            "aria-label": "close",
-            style: {
-              position: "absolute",
-              top: 10,
-              [isRtl ? "right" : "left"]: 10,
-              width: 28,
-              height: 28,
-              borderRadius: "50%",
-              border: "none",
-              background: "#F3F5F9",
-              color: "#8A93A6",
-              fontSize: 15,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center"
-            }
-          },
-          "\u2715"
-        ),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 700, color: "#3A3F4B", marginTop: 4, paddingInlineStart: 36 } }, t.customizePayday),
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: "#B0B6C2", margin: "4px 0 12px" } }, t.customizePaydayHint),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6 } }, MONTH_NAMES[language].map((name, idx) => {
-          const y = now.getFullYear();
-          const resolvedDay = resolvePayday(y, idx, monthStartDay, paydayOverrides);
-          const hasOverride = paydayOverrides[`${y}-${idx}`] != null;
-          const isOpen = expandedPaydayMonth === idx;
-          return /* @__PURE__ */ React.createElement("div", { key: idx, style: { border: "1px solid #E4E7ED", borderRadius: 10, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              onClick: () => setExpandedPaydayMonth(isOpen ? null : idx),
-              style: {
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-                padding: "9px 12px",
-                background: isOpen ? "#F3F5F9" : "#fff",
-                border: "none",
-                cursor: "pointer"
-              }
-            },
-            /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, fontWeight: 600, color: "#3A3F4B" } }, name),
-            /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontSize: 12, fontWeight: 700, color: hasOverride ? theme.accent : "#9AA3B2" } }, resolvedDay), !hasOverride && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9, color: "#B0B6C2", background: "#F3F5F9", padding: "2px 6px", borderRadius: 6 } }, t.defaultBadge), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10, color: "#B0B6C2" } }, isOpen ? "\u25B2" : "\u25BC"))
-          ), isOpen && /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", background: "#FAFBFC", borderTop: "1px solid #E4E7ED" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, Array.from({ length: daysInMonthTop(y, idx) }, (_, i) => i + 1).map((day) => /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              key: day,
-              onClick: () => {
-                setPaydayForPeriod(y, idx, day);
-                setExpandedPaydayMonth(null);
-              },
-              className: "amount-num",
-              style: {
-                width: 30,
-                height: 30,
-                borderRadius: 8,
-                cursor: "pointer",
-                border: day === resolvedDay ? "none" : "1px solid #E4E7ED",
-                background: day === resolvedDay ? theme.accent : "#fff",
-                color: day === resolvedDay ? "#fff" : "#3A3F4B",
-                fontSize: 12,
-                fontWeight: 700
-              }
-            },
-            day
-          ))), hasOverride && /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              onClick: () => {
-                resetPaydayForPeriod(y, idx);
-                setExpandedPaydayMonth(null);
-              },
-              style: { marginTop: 8, fontSize: 11, color: theme.accent, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }
-            },
-            "\u21BA ",
-            t.resetPayday
-          )));
-        }))
-      )
-    ), /* @__PURE__ */ React.createElement("div", { ref: cardAnchor, "aria-hidden": true }), /* @__PURE__ */ React.createElement("div", { ref: cardRef, "data-compact": compactCard ? "1" : "0", onTransitionEnd: (e) => { if (!compactCard && e.propertyName === "max-height") { cardSize.current.height = 0; setCardGap(0); } }, style: {
+    ), showPaydayMonthsList && (() => {
+      const h = React.createElement, L = (ar, en) => isRtl ? ar : en;
+      const y = now.getFullYear(), m = expandedPaydayMonth, names = MONTH_NAMES[language];
+      const closeList = () => { setShowPaydayMonthsList(false); setExpandedPaydayMonth(null); };
+      const overlay = (zIndex, close, title, hint, body) => h("div", { onClick: (e) => { e.stopPropagation(); close(); }, style: { position: "fixed", inset: 0, zIndex, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
+        h("div", { role: "dialog", "aria-label": title, onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "82vh", overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: "#F7F8FB", borderRadius: 24, padding: "0 14px 16px", textAlign: "center", color: "#1F2233" } },
+          h("div", { style: { position: "sticky", top: 0, zIndex: 1, background: "#F7F8FB", paddingTop: 14, paddingBottom: 10 } },
+            h("div", { style: { display: "flex", direction: "ltr", flexDirection: isRtl ? "row-reverse" : "row", alignItems: "center" } },
+              h("button", { className: "x-btn", onClick: close, "aria-label": "close", style: { width: 34, height: 34, borderRadius: 12, border: "none", background: "#E9EBF2", color: "#1F2233", fontWeight: 800, padding: 0, flexShrink: 0, cursor: "pointer" } }, "\u2715"),
+              h("div", { dir: isRtl ? "rtl" : "ltr", style: { flex: 1, fontSize: 17, fontWeight: 800 } }, title),
+              h("div", { style: { width: 34 } })),
+            h("div", { style: { fontSize: 11, color: "#8A90A0", marginTop: 4 } }, hint)),
+          body));
+      const list = overlay(30, closeList, L("يوم الراتب", "Payday"), L("اضغط على أي شهر لتغيير يومه", "Tap a month to change its day"),
+        h("div", { style: { background: "#fff", border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, names.map((name, idx) => {
+          const day = resolvePayday(y, idx, monthStartDay, paydayOverrides);
+          const own = paydayOverrides[`${y}-${idx}`] != null;
+          return h("button", { key: idx, type: "button", onClick: () => { setPaydayDraft(Math.min(day, daysInMonthTop(y, idx))); setExpandedPaydayMonth(idx); }, style: { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 12px", background: "none", border: "none", borderTop: idx ? "1px solid #F0F1F5" : "none", cursor: "pointer", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } },
+            h("span", { className: "amount-num", style: { width: 34, height: 34, flexShrink: 0, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 15, background: own ? theme.accent + "1F" : "#F3F4F8", color: own ? theme.accent : "#475A66" } }, day),
+            h("span", { style: { flex: 1, fontSize: 14, fontWeight: 800 } }, name),
+            h("span", { style: { fontSize: 11, fontWeight: 800, color: own ? theme.accent : "#9AA3B2" } }, own ? L("متخصص", "Custom") : t.defaultBadge),
+            h("span", { dir: "ltr", style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A"));
+        })));
+      if (m == null) return list;
+      const max = daysInMonthTop(y, m);
+      const done = () => setExpandedPaydayMonth(null);
+      // One step either way, wrapping between the first and last day of the month.
+      const arrow = (glyph, by, label) => h("button", { type: "button", dir: "ltr", "aria-label": label, onClick: () => setPaydayDraft((v) => (v - 1 + by + max) % max + 1), style: { width: 56, height: 56, borderRadius: 18, border: "1px solid #ECEDF3", background: "#fff", color: "#1F2233", fontSize: 30, fontWeight: 800, lineHeight: 1, boxShadow: "0 4px 12px rgba(28,31,48,0.08)", cursor: "pointer" } }, glyph);
+      const wide = (background, color) => ({ width: "100%", padding: "13px 0", borderRadius: 14, border: "none", background, color, fontFamily: "inherit", fontWeight: 800, fontSize: 14, cursor: "pointer", marginTop: 8 });
+      return h(React.Fragment, null, list, overlay(31, done, L("راتب ", "Payday: ") + names[m], L("غيّر اليوم بالسهمين", "Change the day with the arrows"),
+        h("div", null,
+          h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "6px 6px 8px" } },
+            isRtl ? arrow("\u203A", -1, "اليوم اللي قبله") : arrow("\u2039", -1, "previous day"),
+            h("div", { style: { width: 120, padding: "12px 0", borderRadius: 22, background: "linear-gradient(135deg,#1C1F30,#2E3350)", color: "#fff" } },
+              h("div", { className: "amount-num", "aria-live": "polite", style: { fontSize: 46, fontWeight: 800, color: theme.gaugeDark, lineHeight: 1.2 } }, paydayDraft),
+              h("div", { style: { fontSize: 11, opacity: 0.7 } }, L("يوم الراتب", "Payday"))),
+            isRtl ? arrow("\u2039", 1, "اليوم اللي بعده") : arrow("\u203A", 1, "next day")),
+          h("button", { type: "button", onClick: () => { setPaydayForPeriod(y, m, paydayDraft); done(); }, style: wide(theme.accent, "#fff") }, L("حفظ", "Save")),
+          paydayOverrides[`${y}-${m}`] != null && h("button", { type: "button", onClick: () => { resetPaydayForPeriod(y, m); done(); }, style: wide("#ECEEF4", "#1F2233") }, L("رجوع لليوم الافتراضي", "Back to default day")))));
+    })(), /* @__PURE__ */ React.createElement("div", { ref: cardAnchor, "aria-hidden": true }), /* @__PURE__ */ React.createElement("div", { ref: cardRef, "data-compact": compactCard ? "1" : "0", onTransitionEnd: (e) => { if (!compactCard && e.propertyName === "max-height") { cardSize.current.height = 0; setCardGap(0); } }, style: {
       position: "sticky",
       top: headerH,
       zIndex: 5,
