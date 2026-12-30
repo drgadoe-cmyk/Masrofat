@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 121;
+const APP_VERSION = 122;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1938,7 +1938,8 @@ function HomeExpenses() {
               h(SetCard, { label: L("أدوات وبيانات", "Tools & data") },
                 go("calc", "calc", "#C9372C", L("الحاسبة", "Calculator"), L("احسب بسرعة", "Quick sums")),
                 go("report", "doc", "#E86F1C", L("التقارير", "Reports"), L("PDF شهري", "Monthly PDF")),
-                go("data", "db", "#475A66", L("البيانات", "Data"), L("آخر نسخة احتياطية: ", "Last backup: ") + (lastBackup || L("لم تتم", "never")))));
+                go("data", "db", "#475A66", L("البيانات", "Data"), L("آخر نسخة احتياطية: ", "Last backup: ") + (lastBackup || L("لم تتم", "never")))),
+              h("div", { style: { textAlign: "center", fontSize: 12, fontWeight: 700, color: "#9AA3B2", marginTop: 12 } }, L("رقم الإصدار ", "Version "), h("span", { dir: "ltr" }, "v" + APP_VERSION)));
           })(),
 settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null), style: { position: "fixed", inset: 0, zIndex: 28, background: "rgba(20,26,38,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18 } },
   React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "80vh", overflowY: "auto", overscrollBehavior: "contain", background: "#F7F8FB", borderRadius: 22, padding: "0 14px 16px", textAlign: "start", boxShadow: "0 18px 44px rgba(0,0,0,0.3)" } },
