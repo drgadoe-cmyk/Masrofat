@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 114;
+const APP_VERSION = 115;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -2044,7 +2044,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       )
     ), showPaydayMonthsList && (() => {
       const h = React.createElement, L = (ar, en) => isRtl ? ar : en;
-      const y = now.getFullYear(), m = expandedPaydayMonth, names = MONTH_NAMES[language];
+      const y = viewYear, m = expandedPaydayMonth, names = MONTH_NAMES[language];
       const closeList = () => { setShowPaydayMonthsList(false); setExpandedPaydayMonth(null); };
       const overlay = (zIndex, close, title, hint, body) => h("div", { onClick: (e) => { e.stopPropagation(); close(); }, style: { position: "fixed", inset: 0, zIndex, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
         h("div", { role: "dialog", "aria-label": title, onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "82vh", overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: "#F7F8FB", borderRadius: 24, padding: "0 14px 16px", textAlign: "center", color: "#1F2233" } },
@@ -2055,7 +2055,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               h("div", { style: { width: 34 } })),
             h("div", { style: { fontSize: 11, color: "#8A90A0", marginTop: 4 } }, hint)),
           body));
-      const list = overlay(30, closeList, L("يوم الراتب", "Payday"), L("اضغط على أي شهر لتغيير يومه", "Tap a month to change its day"),
+      const list = overlay(30, closeList, L("يوم الراتب ", "Payday ") + y, L("اضغط على أي شهر لتغيير يومه", "Tap a month to change its day"),
         h("div", { style: { background: "#fff", border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, names.map((name, idx) => {
           const day = resolvePayday(y, idx, monthStartDay, paydayOverrides);
           const own = paydayOverrides[`${y}-${idx}`] != null;
@@ -2071,7 +2071,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       // One step either way, wrapping between the first and last day of the month.
       const arrow = (glyph, by, label) => h("button", { type: "button", dir: "ltr", "aria-label": label, onClick: () => setPaydayDraft((v) => (v - 1 + by + max) % max + 1), style: { width: 56, height: 56, borderRadius: 18, border: "1px solid #ECEDF3", background: "#fff", color: "#1F2233", fontSize: 30, fontWeight: 800, lineHeight: 1, boxShadow: "0 4px 12px rgba(28,31,48,0.08)", cursor: "pointer" } }, glyph);
       const wide = (background, color) => ({ width: "100%", padding: "13px 0", borderRadius: 14, border: "none", background, color, fontFamily: "inherit", fontWeight: 800, fontSize: 14, cursor: "pointer", marginTop: 8 });
-      return h(React.Fragment, null, list, overlay(31, done, L("راتب ", "Payday: ") + names[m], L("غيّر اليوم بالسهمين", "Change the day with the arrows"),
+      return h(React.Fragment, null, list, overlay(31, done, L("راتب ", "Payday: ") + names[m] + " " + y, L("غيّر اليوم بالسهمين", "Change the day with the arrows"),
         h("div", null,
           h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "6px 6px 8px" } },
             isRtl ? arrow("\u203A", -1, "اليوم اللي قبله") : arrow("\u2039", -1, "previous day"),
