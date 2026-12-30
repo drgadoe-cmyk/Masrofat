@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 114;
+const APP_VERSION = 119;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1443,7 +1443,7 @@ function HomeExpenses() {
     () => resolvePayday(viewYear, viewMonth, monthStartDay, paydayOverrides),
     [viewYear, viewMonth, monthStartDay, paydayOverrides]
   );
-  const viewedPeriodHasOverride = paydayOverrides[`${viewYear}-${viewMonth}`] != null;
+  const viewedPeriodHasOverride = [0, 1].some((by) => { const d = new Date(viewYear, viewMonth + by, 1); return paydayOverrides[`${d.getFullYear()}-${d.getMonth()}`] != null; });
   const allCategories = useMemo(
     () => [...CATEGORIES, ...customCategories].map((c) => {
       var _a;
@@ -1871,58 +1871,7 @@ function HomeExpenses() {
           style: { background: "#fff", border: "none", borderRadius: 10, width: 34, height: 34, fontSize: 16, cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }
         },
         isRtl ? "\u2039" : "\u203A"
-      ), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", position: "relative", direction: isRtl ? "rtl" : "ltr" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, MONTH_NAMES[language][displayPeriodLabel.month], " ", displayPeriodLabel.year), monthStartDay !== 1 && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          onClick: () => setShowPaydayEditor((v) => !v),
-          "aria-label": t.paydayForPeriod,
-          style: { background: "transparent", border: "none", cursor: "pointer", padding: 0, marginTop: 1, display: "flex", alignItems: "center", gap: 3, margin: "1px auto 0" }
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontSize: 11, color: viewedPeriodHasOverride ? theme.accent : "#9AA3B2", fontWeight: viewedPeriodHasOverride ? 700 : 400 } }, formatPeriodLabel(periodRange, language)),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10, color: "#B0B6C2" } }, "\u270E")
-      ), showPaydayEditor && /* @__PURE__ */ React.createElement(
-        "div",
-        {
-          style: {
-            position: "absolute",
-            top: "100%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            marginTop: 6,
-            background: "#fff",
-            borderRadius: 12,
-            padding: "10px 12px",
-            boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
-            zIndex: 20,
-            width: 190
-          }
-        },
-        /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: "#9AA3B2", fontWeight: 600, marginBottom: 6, whiteSpace: "nowrap" } }, t.paydayForPeriod),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setPaydayForPeriod(viewYear, viewMonth, viewedPeriodPayday - 1),
-            style: { width: 26, height: 26, borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", cursor: "pointer", fontSize: 15, lineHeight: 1 }
-          },
-          "\u2212"
-        ), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, fontSize: 14, minWidth: 20, textAlign: "center" } }, viewedPeriodPayday), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => setPaydayForPeriod(viewYear, viewMonth, viewedPeriodPayday + 1),
-            style: { width: 26, height: 26, borderRadius: 8, border: "1px solid #E4E7ED", background: "#fff", cursor: "pointer", fontSize: 15, lineHeight: 1 }
-          },
-          "+"
-        )),
-        viewedPeriodHasOverride && /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            onClick: () => resetPaydayForPeriod(viewYear, viewMonth),
-            style: { marginTop: 8, width: "100%", background: "transparent", border: "none", color: theme.accent, fontSize: 11, fontWeight: 700, cursor: "pointer" }
-          },
-          "\u21BA ",
-          t.resetPayday
-        )
-      )), /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", position: "relative", direction: isRtl ? "rtl" : "ltr" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, MONTH_NAMES[language][displayPeriodLabel.month], " ", displayPeriodLabel.year), (monthStartDay !== 1 || Object.keys(paydayOverrides).length > 0) && React.createElement("div", { className: "amount-num", style: { fontSize: 11, marginTop: 1, textAlign: "center", color: viewedPeriodHasOverride ? theme.accent : "#9AA3B2", fontWeight: viewedPeriodHasOverride ? 700 : 400 } }, formatPeriodLabel(periodRange, language))), /* @__PURE__ */ React.createElement(
         "button",
         {
           onClick: () => shiftMonth(-1),
@@ -2044,7 +1993,8 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
       )
     ), showPaydayMonthsList && (() => {
       const h = React.createElement, L = (ar, en) => isRtl ? ar : en;
-      const y = now.getFullYear(), m = expandedPaydayMonth, names = MONTH_NAMES[language];
+      const open = expandedPaydayMonth, names = MONTH_NAMES[language];
+      const salaries = Array.from({ length: 13 }, (_, i) => new Date(viewYear, viewMonth + i, 1)).map((d) => ({ year: d.getFullYear(), month: d.getMonth() }));
       const closeList = () => { setShowPaydayMonthsList(false); setExpandedPaydayMonth(null); };
       const overlay = (zIndex, close, title, hint, body) => h("div", { onClick: (e) => { e.stopPropagation(); close(); }, style: { position: "fixed", inset: 0, zIndex, background: "rgba(20,26,38,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 } },
         h("div", { role: "dialog", "aria-label": title, onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 340, maxHeight: "82vh", overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: "#F7F8FB", borderRadius: 24, padding: "0 14px 16px", textAlign: "center", color: "#1F2233" } },
@@ -2055,23 +2005,25 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
               h("div", { style: { width: 34 } })),
             h("div", { style: { fontSize: 11, color: "#8A90A0", marginTop: 4 } }, hint)),
           body));
-      const list = overlay(30, closeList, L("يوم الراتب", "Payday"), L("اضغط على أي شهر لتغيير يومه", "Tap a month to change its day"),
-        h("div", { style: { background: "#fff", border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, names.map((name, idx) => {
-          const day = resolvePayday(y, idx, monthStartDay, paydayOverrides);
-          const own = paydayOverrides[`${y}-${idx}`] != null;
-          return h("button", { key: idx, type: "button", onClick: () => { setPaydayDraft(Math.min(day, daysInMonthTop(y, idx))); setExpandedPaydayMonth(idx); }, style: { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 12px", background: "none", border: "none", borderTop: idx ? "1px solid #F0F1F5" : "none", cursor: "pointer", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } },
+      const list = overlay(30, closeList, L("يوم الراتب", "Payday"), L("يوم نزول راتب كل شهر. اضغط على الشهر لتغييره", "The day each month's salary arrives. Tap to change"),
+        h("div", { style: { background: "#fff", border: "1px solid #ECEDF3", borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 16px rgba(28,31,48,0.06)" } }, salaries.map(({ year, month }, idx) => {
+          const name = names[month] + " " + year;
+          const day = resolvePayday(year, month, monthStartDay, paydayOverrides);
+          const own = paydayOverrides[`${year}-${month}`] != null;
+          return h("button", { key: idx, type: "button", onClick: () => { setPaydayDraft(day); setExpandedPaydayMonth(year * 12 + month); }, style: { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 12px", background: "none", border: "none", borderTop: idx ? "1px solid #F0F1F5" : "none", cursor: "pointer", fontFamily: "inherit", color: "#1F2233", textAlign: "start" } },
             h("span", { className: "amount-num", style: { width: 34, height: 34, flexShrink: 0, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 15, background: own ? theme.accent + "1F" : "#F3F4F8", color: own ? theme.accent : "#475A66" } }, day),
             h("span", { style: { flex: 1, fontSize: 14, fontWeight: 800 } }, name),
             h("span", { style: { fontSize: 11, fontWeight: 800, color: own ? theme.accent : "#9AA3B2" } }, own ? L("متخصص", "Custom") : t.defaultBadge),
             h("span", { dir: "ltr", style: { color: "#B9BFCC", fontSize: 20 } }, isRtl ? "\u2039" : "\u203A"));
         })));
-      if (m == null) return list;
+      if (open == null) return list;
+      const y = Math.floor(open / 12), m = open % 12;
       const max = daysInMonthTop(y, m);
       const done = () => setExpandedPaydayMonth(null);
       // One step either way, wrapping between the first and last day of the month.
       const arrow = (glyph, by, label) => h("button", { type: "button", dir: "ltr", "aria-label": label, onClick: () => setPaydayDraft((v) => (v - 1 + by + max) % max + 1), style: { width: 56, height: 56, borderRadius: 18, border: "1px solid #ECEDF3", background: "#fff", color: "#1F2233", fontSize: 30, fontWeight: 800, lineHeight: 1, boxShadow: "0 4px 12px rgba(28,31,48,0.08)", cursor: "pointer" } }, glyph);
       const wide = (background, color) => ({ width: "100%", padding: "13px 0", borderRadius: 14, border: "none", background, color, fontFamily: "inherit", fontWeight: 800, fontSize: 14, cursor: "pointer", marginTop: 8 });
-      return h(React.Fragment, null, list, overlay(31, done, L("راتب ", "Payday: ") + names[m], L("غيّر اليوم بالسهمين", "Change the day with the arrows"),
+      return h(React.Fragment, null, list, overlay(31, done, L("راتب ", "Payday: ") + names[m] + " " + y, L("غيّر اليوم بالسهمين", "Change the day with the arrows"),
         h("div", null,
           h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "6px 6px 8px" } },
             isRtl ? arrow("\u203A", -1, "اليوم اللي قبله") : arrow("\u2039", -1, "previous day"),
