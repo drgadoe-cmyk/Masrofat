@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 125;
+const APP_VERSION = 126;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1658,6 +1658,37 @@ function HomeExpenses() {
       topCategoryTotal
     };
   }, [expenses, incomes, dynCatById]);
+
+  function renderFacts() {
+    const L = (ar, en) => isRtl ? ar : en, now = getCurrentPeriodMonth(monthStartDay, paydayOverrides);
+    const h = React.createElement, sum = (a) => a.reduce((t, x) => t + x.amount, 0), today = todayStr();
+    const per = (i) => { let m = now.month - i, y = now.year; while (m < 0) { m += 12; y--; } return { r: getPeriodRange(y, m, monthStartDay, paydayOverrides), m }; };
+    const within = (a, r, to) => a.filter((x) => x.date >= r.startStr && x.date < r.endStr && (!to || x.date <= to));
+    const cur = per(0), prev = per(1);
+    const passed = Math.max(1, Math.round((new Date(today) - new Date(cur.r.startStr)) / 864e5) + 1);
+    const left = Math.max(1, Math.round((new Date(cur.r.endStr) - new Date(today)) / 864e5));
+    const spent = sum(within(expenses, cur.r, today)), before = sum(within(expenses, prev.r, addDaysToStr(prev.r.startStr, passed - 1)));
+    const diff = before ? Math.round((spent - before) / before * 100) : null;
+    const bal = sum(incomes.filter((x) => x.date < cur.r.endStr)) - sum(expenses.filter((x) => x.date < cur.r.endStr));
+    const f = financialFacts, money = (v) => currency + " " + fmt(Math.round(v));
+    const box = (kids, st) => h("div", { style: { background: "#fff", border: "1px solid #EEF0F5", borderRadius: 18, padding: 14, ...st } }, ...kids);
+    const small = (t, c) => h("div", { style: { fontSize: 11, color: c || "#8A93A6", fontWeight: 700 } }, t);
+    const big = (t, c, z) => h("div", { className: "amount-num", style: { fontSize: z || 17, fontWeight: 800, color: c || "#1F2233" } }, t);
+    const hero = (title, value, note) => box([small(title, "#B9BED0"), big(value, "#fff", 30), small(note, theme.gaugeDark)], { background: "linear-gradient(135deg,#1C1F30,#2E3350)", textAlign: "center" });
+    const grid = (a) => h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } }, ...a.map(([t, v, c]) => box([small(t), big(v, c)])));
+    const bar = (label, v, max, color) => h("div", { style: { marginTop: 10 } }, h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700 } }, h("span", null, label), h("span", { className: "amount-num" }, money(v))), h("div", { style: { height: 7, borderRadius: 7, background: "#F0F1F5", marginTop: 4 } }, h("div", { style: { height: 7, borderRadius: 7, width: (max ? v / max * 100 : 0) + "%", background: color } })));
+    const wrap = (...k) => h("div", { style: { display: "flex", flexDirection: "column", gap: 10, direction: isRtl ? "rtl" : "ltr" } }, ...k);
+    const cats = {}; within(expenses, cur.r).forEach((x) => cats[x.category] = (cats[x.category] || 0) + x.amount);
+    const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const six = [5, 4, 3, 2, 1, 0].map((i) => { const p = per(i); return { m: periodMainMonth(p.r).month, v: sum(within(expenses, p.r)) }; }), mx = Math.max(1, ...six.map((x) => x.v));
+    return wrap(
+      hero(L("تقدر تصرف في اليوم", "You can spend per day"), showBalance ? money(Math.max(0, bal) / left) : "••••", formatDaysLeft(left, language)),
+      box([small(L("مقارنة بنفس المدة من الفترة اللي فاتت", "Compared with the same days last period")), diff != null && big((diff > 0 ? L("▲ صرفت أكتر ", "▲ Spent more ") : diff < 0 ? L("▼ صرفت أقل ", "▼ Spent less ") : L("زي الفترة اللي فاتت ", "Same as last period ")) + Math.abs(diff) + "%", diff > 0 ? "#E64A3B" : "#2E9E5B"), bar(L("الفترة دي", "This period"), spent, Math.max(spent, before), theme.gaugeDark), bar(L("اللي فاتت", "Last period"), before, Math.max(spent, before), "#B9BED0")]),
+      top.length > 0 && box([small(L("أعلى ٣ فئات الفترة دي", "Top 3 categories this period")), ...top.map(([id, v]) => { const c = dynCatById[id] || catById.other; return bar(catLabel(c), v, top[0][1], c.color); })]),
+      box([small(L("مصروف آخر ٦ شهور", "Spending, last 6 months")), h("div", { style: { display: "flex", alignItems: "flex-end", gap: 8, height: 130, marginTop: 10, direction: isRtl ? "rtl" : "ltr" } }, ...six.map((x) => h("div", { style: { flex: 1, textAlign: "center" } }, h("div", { className: "amount-num", style: { fontSize: 10, fontWeight: 700 } }, fmt(x.v)), h("div", { style: { height: x.v / mx * 90, borderRadius: 6, background: x.m === periodMainMonth(cur.r).month ? theme.gaugeDark : "#2E3350" } }), h("div", { style: { fontSize: 10, color: "#8A93A6" } }, MONTH_NAMES[language][x.m]))))]),
+      grid([[t.factAllIncome, money(f.allTimeIncomeTotal), "#2E9E5B"], [t.factAllExpense, money(f.allTimeExpenseTotal), "#E64A3B"], [t.factAvgMonthly, money(f.avgMonthly)], [t.factTxCount, String(f.transactionsCount)]]),
+      f.topCategory && box([small(t.factTopCategory), big(catLabel(f.topCategory) + " · " + money(f.topCategoryTotal))]));
+  }
   const groupedByDay = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const groups = {};
@@ -2393,7 +2424,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             style: { padding: "6px 8px", borderRadius: 8, border: "1px solid #E4E7ED", fontSize: 12, color: "#4a463d" }
           }
         ))),
-        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 24px" } }, plannerTab === "facts" ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllExpense), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#E64A3B" } }, currency, " ", fmt(financialFacts.allTimeExpenseTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAllIncome), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700, color: "#2E9E5B" } }, currency, " ", fmt(financialFacts.allTimeIncomeTotal))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factAvgMonthly), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, currency, " ", fmt(financialFacts.avgMonthly))), financialFacts.topCategory && /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTopCategory), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement(CatIconOrEmoji, { c: financialFacts.topCategory, size: 16, color: financialFacts.topCategory.color }), " ", catLabel(financialFacts.topCategory), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { color: "#8A93A6", fontWeight: 400 } }, "(", currency, " ", fmt(financialFacts.topCategoryTotal), ")"))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: "#8A93A6" } }, t.factTxCount), /* @__PURE__ */ React.createElement("span", { className: "amount-num", style: { fontWeight: 700 } }, financialFacts.transactionsCount))) : plannerCategoryBreakdown.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noExpensesMonth) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(DonutChart, { rounded: true, data: plannerCategoryBreakdown, onSelect: setPlannerCategoryFilter }, /* @__PURE__ */ React.createElement("div", { style: { width: 118, textAlign: "center", lineHeight: 1.25 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#8A93A6" } }, t.plannerTotalExpense), /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "14px 18px 24px" } }, plannerTab === "facts" ? renderFacts() : plannerCategoryBreakdown.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#9AA3B2", fontSize: 14, padding: "20px 0" } }, t.noExpensesMonth) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(DonutChart, { rounded: true, data: plannerCategoryBreakdown, onSelect: setPlannerCategoryFilter }, /* @__PURE__ */ React.createElement("div", { style: { width: 118, textAlign: "center", lineHeight: 1.25 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#8A93A6" } }, t.plannerTotalExpense), /* @__PURE__ */ React.createElement(
           "div",
           {
             className: "amount-num",
