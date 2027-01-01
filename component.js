@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 124;
+const APP_VERSION = 125;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -630,6 +630,18 @@ function formatPeriodLabel(range, language) {
   const startLabel = `${start.day} ${names[start.month]}`;
   const endLabel = start.year !== end.year ? `${end.day} ${names[end.month]} ${end.year}` : `${end.day} ${names[end.month]}`;
   return `${startLabel} \u2013 ${endLabel}`;
+}
+function periodMainMonth(range) {
+  const days = Math.round((new Date(range.endStr) - new Date(range.startStr)) / 864e5);
+  const counts = {};
+  let best = range.startStr.slice(0, 7);
+  for (let i = 0; i < days; i++) {
+    const key = addDaysToStr(range.startStr, i).slice(0, 7);
+    counts[key] = (counts[key] || 0) + 1;
+    if (counts[key] > (counts[best] || 0)) best = key;
+  }
+  const p = parseDateStr(best + "-01");
+  return { year: p.year, month: p.month };
 }
 function toWesternDigits(str) {
   return String(str).replace(/[٠-٩۰-۹]/g, (d) => {
@@ -2332,7 +2344,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
           },
           /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18 } }, tab.icon),
           /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11, fontWeight: 700 } }, tab.label)
-        ))), plannerTab === "current" && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", fontWeight: 600, fontSize: 14, marginBottom: 14 } }, MONTH_NAMES[language][plannerMonth], " ", plannerYear), plannerTab === "past" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 14, direction: "ltr", flexDirection: isRtl ? "row" : "row-reverse" } }, /* @__PURE__ */ React.createElement(
+        ))), plannerTab === "current" && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", fontWeight: 600, fontSize: 14, marginBottom: 14 } }, MONTH_NAMES[language][periodMainMonth(plannerPeriodRange).month], " ", periodMainMonth(plannerPeriodRange).year, (monthStartDay !== 1 || Object.keys(paydayOverrides).length > 0) && React.createElement("div", { className: "amount-num", style: { fontSize: 11, marginTop: 1, textAlign: "center", color: "#9AA3B2", fontWeight: 400 } }, formatPeriodLabel(plannerPeriodRange, language))), plannerTab === "past" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 14, direction: "ltr", flexDirection: isRtl ? "row" : "row-reverse" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
             onClick: () => shiftPlannerMonth(1),
@@ -2340,7 +2352,7 @@ settingsPage && React.createElement("div", { onClick: () => setSettingsPage(null
             style: { background: "#F3F5F9", border: "none", borderRadius: 8, width: 28, height: 28, fontSize: 14, cursor: "pointer" }
           },
           isRtl ? "\u2039" : "\u203A"
-        ), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600, fontSize: 14, minWidth: 110, textAlign: "center", direction: isRtl ? "rtl" : "ltr" } }, MONTH_NAMES[language][plannerMonth], " ", plannerYear), /* @__PURE__ */ React.createElement(
+        ), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600, fontSize: 14, minWidth: 110, textAlign: "center", direction: isRtl ? "rtl" : "ltr" } }, MONTH_NAMES[language][periodMainMonth(plannerPeriodRange).month], " ", periodMainMonth(plannerPeriodRange).year, (monthStartDay !== 1 || Object.keys(paydayOverrides).length > 0) && React.createElement("div", { className: "amount-num", style: { fontSize: 11, marginTop: 1, textAlign: "center", color: "#9AA3B2", fontWeight: 400 } }, formatPeriodLabel(plannerPeriodRange, language))), /* @__PURE__ */ React.createElement(
           "button",
           {
             onClick: () => shiftPlannerMonth(-1),
