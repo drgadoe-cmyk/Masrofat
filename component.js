@@ -335,7 +335,7 @@ const WEEKDAY_NAMES = {
   ar: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
-const APP_VERSION = 122;
+const APP_VERSION = 124;
 const CURRENCIES = [
   { code: "EGP", ar: "\u062C\u0646\u064A\u0647 \u0645\u0635\u0631\u064A", en: "Egyptian Pound" },
   { code: "USD", ar: "\u062F\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064A\u0643\u064A", en: "US Dollar" },
@@ -1649,7 +1649,8 @@ function HomeExpenses() {
   const groupedByDay = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const groups = {};
-    for (const x of monthExpenses) {
+    // Searching covers every saved expense; an empty box shows the current period only.
+    for (const x of q ? expenses : monthExpenses) {
       const c = dynCatById[x.category] || catById.other;
       const label = catLabel(c).toLowerCase();
       const noteText = (x.note || "").toLowerCase();
@@ -1658,7 +1659,7 @@ function HomeExpenses() {
       groups[x.date].push({ ...x, kind: "expense" });
     }
     return Object.entries(groups).sort((a, b) => a[0] < b[0] ? 1 : -1);
-  }, [monthExpenses, searchQuery, language]);
+  }, [expenses, monthExpenses, searchQuery, language, dynCatById]);
   const [incomeMonth, setIncomeMonth] = useState(viewMonth);
   const [incomeYear, setIncomeYear] = useState(viewYear);
   function openIncomeSheet() {
